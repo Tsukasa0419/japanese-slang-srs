@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ヤバい単語帳</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ヤバい単語帳">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#e8315a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fff5f8;
+    --surface: #ffffff;
+    --surface2: #fff0f5;
+    --border: #ffd6e7;
+    --text: #2d1a2e;
+    --text2: #7a4060;
+    --text3: #c490a8;
+    --accent: #e8315a;
+    --accent-hover: #d01e47;
+    --accent-light: #ffeaef;
+    --accent-text: #b8153a;
+    --blue: #0096c7;
+    --blue-light: #e0f7ff;
+    --orange: #f4831f;
+    --orange-light: #fff3e0;
+    --green: #2d9e6b;
+    --green-light: #d4f5e9;
+    --red: #c1121f;
+    --red-light: #ffe5e5;
+    --gold: #f4a300;
+    --gold-light: #fff8e1;
+    --shadow: 0 4px 20px rgba(232,49,90,0.1);
+    --shadow-lg: 0 8px 40px rgba(232,49,90,0.18);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a0f1a;
+      --surface: #271520;
+      --surface2: #341c28;
+      --border: #5a2d42;
+      --text: #f5e6ee;
+      --text2: #c490a8;
+      --text3: #8b5570;
+      --accent: #ff6b9d;
+      --accent-hover: #ff4d88;
+      --accent-light: #4a1530;
+      --accent-text: #ff9dc0;
+      --blue: #48cae4;
+      --blue-light: #0a2e38;
+      --orange: #ffa94d;
+      --orange-light: #3a1e00;
+      --green: #52d49a;
+      --green-light: #0a2e1e;
+      --red: #ff7b7b;
+      --red-light: #3a0f0f;
+      --gold: #ffd166;
+      --gold-light: #3a2800;
+      --shadow: 0 4px 20px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+    }
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Subtle sakura radial glow background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse at 15% 10%, rgba(255,182,193,0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 85%, rgba(255,182,193,0.12) 0%, transparent 40%);
+  }
+
+  /* ===== Layout ===== */
+  .app { max-width: 640px; margin: 0 auto; padding: 24px 16px 80px; position: relative; z-index: 1; }
+
+  /* ===== Floating sakura petals ===== */
+  .petal {
+    position: fixed; top: -30px; font-size: 18px; opacity: 0;
+    pointer-events: none; z-index: 0; user-select: none;
+    animation: fallPetal linear infinite;
+  }
+  @keyframes fallPetal {
+    0%   { opacity: 0;   transform: translateY(0)    rotate(0deg)   translateX(0); }
+    15%  { opacity: 0.8; }
+    85%  { opacity: 0.5; }
+    100% { opacity: 0;   transform: translateY(105vh) rotate(540deg) translateX(60px); }
+  }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px; padding-bottom: 18px;
+    border-bottom: 2px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { font-size: 32px; line-height: 1; }
+  .logo-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .logo-main { font-size: 20px; font-weight: 800; color: var(--text); }
+  .logo-main span { color: var(--accent); }
+  .logo-sub { font-size: 10px; color: var(--text3); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* ===== Hero banner ===== */
+  .hero-banner {
+    background: linear-gradient(135deg, #e8315a 0%, #ff6b9d 55%, #ffb3c8 100%);
+    border-radius: var(--radius); padding: 22px 24px; margin-bottom: 20px;
+    position: relative; overflow: hidden; color: white;
+    box-shadow: 0 6px 28px rgba(232,49,90,0.35);
+  }
+  .hero-banner::before {
+    content: '🗻'; position: absolute; right: -8px; bottom: -12px;
+    font-size: 90px; opacity: 0.18; line-height: 1; pointer-events: none;
+  }
+  .hero-banner::after {
+    content: '🌸  🌸'; position: absolute; right: 24px; top: 12px;
+    font-size: 18px; opacity: 0.55; letter-spacing: 8px; pointer-events: none;
+  }
+  .hero-greeting { font-size: 12px; opacity: 0.85; margin-bottom: 3px; font-weight: 600; letter-spacing: 0.5px; }
+  .hero-title { font-size: 21px; font-weight: 800; line-height: 1.2; }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.15s; text-decoration: none;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn-primary {
+    background: var(--accent); color: #fff; border-color: var(--accent);
+    box-shadow: 0 4px 14px rgba(232,49,90,0.35);
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-outline {
+    background: var(--surface); color: var(--text2); border-color: var(--border);
+  }
+  .btn-outline:hover { background: var(--surface2); color: var(--accent); border-color: var(--accent); }
+  .btn-sm { padding: 6px 14px; font-size: 13px; }
+  .btn-icon { padding: 7px 10px; border-radius: 10px; }
+
+  /* ===== UI card container ===== */
+  .card {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+  }
+
+  /* ===== Stats row ===== */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px;
+  }
+  .stat-box {
+    border-radius: var(--radius); padding: 16px 10px; text-align: center;
+    border: 2px solid transparent; position: relative; overflow: hidden;
+  }
+  .stat-emoji {
+    font-size: 22px; margin-bottom: 4px; display: block; line-height: 1;
+  }
+  .stat-number { font-size: 30px; font-weight: 800; line-height: 1; }
+  .stat-label { font-size: 10px; font-weight: 700; margin-top: 4px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-box.due   { background: linear-gradient(145deg, #ffe4ec, #ffd0e0); border-color: #ffb3cc; }
+  .stat-box.due   .stat-number { color: #c01f45; }
+  .stat-box.new   { background: linear-gradient(145deg, #e0f4ff, #ccebff); border-color: #99caff; }
+  .stat-box.new   .stat-number { color: #005f8a; }
+  .stat-box.total { background: linear-gradient(145deg, #fff8e0, #ffedb3); border-color: #ffd97d; }
+  .stat-box.total .stat-number { color: #a07000; }
+
+  /* ===== Section header ===== */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--text); }
+
+  /* ===== Study button ===== */
+  .study-btn {
+    width: 100%; padding: 18px 20px 18px 56px; font-size: 17px; font-weight: 800;
+    background: linear-gradient(135deg, #e8315a 0%, #ff6b9d 100%);
+    color: #fff; border: none; border-radius: var(--radius); cursor: pointer;
+    transition: all 0.2s; margin-bottom: 20px;
+    box-shadow: 0 6px 24px rgba(232,49,90,0.38);
+    position: relative; text-align: center;
+  }
+  .study-btn::before {
+    content: '⛩️'; position: absolute;
+    left: 18px; top: 50%; transform: translateY(-50%); font-size: 22px;
+  }
+  .study-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(232,49,90,0.45); }
+  .study-btn:active { transform: scale(0.98); }
+  .study-btn:disabled {
+    background: var(--surface2); color: var(--text3); cursor: not-allowed;
+    box-shadow: none; transform: none;
+  }
+  .study-btn:disabled::before { content: '✅'; }
+
+  /* ===== Flashcard ===== */
+  .flashcard-scene { perspective: 1200px; width: 100%; margin-bottom: 20px; }
+  .flashcard-wrapper {
+    position: relative; width: 100%; min-height: 280px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+  }
+  .flashcard-wrapper.flipped { transform: rotateY(180deg); }
+  .flashcard-face {
+    position: absolute; width: 100%; min-height: 280px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: var(--radius); padding: 32px 28px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; box-shadow: var(--shadow-lg);
+  }
+
+  /* Front: bright sakura white */
+  .flashcard-face.front {
+    background: var(--surface); border: 2px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .flashcard-face.front::before {
+    content: '🏯'; position: absolute; right: 14px; top: 10px;
+    font-size: 40px; opacity: 0.10; pointer-events: none;
+  }
+  .flashcard-face.front::after {
+    content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, #e8315a, #ff8fab, #ffd166, #48cae4, #52d49a);
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  /* Back: deep crimson shrine atmosphere */
+  .flashcard-face.back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, #2d0a16 0%, #520d20 50%, #3a0d1a 100%);
+    border: 2px solid #8a2040;
+    position: relative; overflow: hidden;
+  }
+  .flashcard-face.back::before {
+    content: '⛩'; position: absolute; right: 16px; bottom: 12px;
+    font-size: 60px; opacity: 0.10; pointer-events: none;
+  }
+  /* Subtle wave pattern overlay */
+  .flashcard-face.back::after {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(ellipse 120% 60% at 50% 0%,   rgba(255,100,130,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 60%  60% at 0%   50%,  rgba(255,100,130,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 60%  60% at 100% 50%,  rgba(255,100,130,0.04) 0%, transparent 70%);
+  }
+
+  .card-tag {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 16px; align-self: flex-start;
+    padding: 4px 10px; border-radius: 99px;
+    background: var(--accent-light); color: var(--accent-text); border: 1px solid var(--accent);
+  }
+  .flashcard-face.back .card-tag {
+    background: rgba(255,255,255,0.12); color: rgba(255,200,210,0.85);
+    border-color: rgba(255,150,170,0.3);
+  }
+
+  .card-word {
+    font-size: 54px; font-weight: 900; color: var(--text);
+    letter-spacing: -2px; line-height: 1.1; margin-bottom: 8px;
+  }
+  .card-reading { font-size: 18px; color: var(--text3); margin-bottom: 4px; }
+  .card-hint {
+    font-size: 13px; color: var(--text3); margin-top: 20px;
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface2); padding: 8px 18px; border-radius: 99px;
+    border: 1.5px solid var(--border);
+  }
+  .card-meaning { font-size: 22px; font-weight: 700; color: #ffffff; margin-bottom: 14px; }
+  .card-example-ja {
+    font-size: 15px; color: rgba(255,255,255,0.95); margin-bottom: 8px;
+    background: rgba(255,255,255,0.1); padding: 10px 14px;
+    border-radius: var(--radius-sm); width: 100%; text-align: left;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .card-example-en {
+    font-size: 12px; color: rgba(255,200,210,0.7); width: 100%; text-align: left; padding: 0 4px;
+  }
+
+  /* ===== Rating buttons ===== */
+  #rating-area { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+  #rating-area.visible { opacity: 1; pointer-events: all; }
+  .rating-section { margin-bottom: 24px; }
+  .rating-label { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 12px; font-weight: 600; }
+  .rating-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rate-btn {
+    padding: 14px 6px; border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.15s; text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.07);
+  }
+  .rate-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.1); }
+  .rate-btn:active { transform: scale(0.94); }
+  .rate-btn .label { display: block; font-size: 10px; font-weight: 600; opacity: 0.7; margin-top: 3px; letter-spacing: 0.3px; }
+  .rate-again { background: linear-gradient(135deg,#ffe5e5,#ffd0d0); color:#c1121f; border-color:#ff7b7b; }
+  .rate-hard  { background: linear-gradient(135deg,#fff3e0,#ffe0b2); color:#d4680a; border-color:#ffa94d; }
+  .rate-good  { background: linear-gradient(135deg,#d4f5e9,#b8eedb); color:#1a7a4a; border-color:#52d49a; }
+  .rate-easy  { background: linear-gradient(135deg,#e0f7ff,#b3ecff); color:#005f8a; border-color:#48cae4; }
+
+  /* ===== Progress bar ===== */
+  .progress-bar-wrap {
+    background: var(--surface2); border-radius: 99px; height: 8px;
+    margin-bottom: 12px; overflow: hidden; border: 1.5px solid var(--border);
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #e8315a, #ff8fab, #ffd166);
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 12px; color: var(--text3); text-align: right; margin-bottom: 16px; font-weight: 600; }
+
+  /* ===== Session done ===== */
+  .session-done {
+    text-align: center; padding: 52px 24px;
+    background: var(--surface); border-radius: var(--radius);
+    border: 2px solid var(--border); box-shadow: var(--shadow-lg);
+    position: relative; overflow: hidden;
+  }
+  .session-done::before { content: '🏯'; position: absolute; right: 20px; bottom: 16px; font-size: 90px; opacity: 0.06; line-height: 1; }
+  .session-done::after  { content: '🌸'; position: absolute; left: 16px; top: 16px; font-size: 36px; opacity: 0.12; }
+  .done-icon { font-size: 68px; margin-bottom: 16px; display: block; }
+  .done-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+  .done-sub { font-size: 15px; color: var(--text2); margin-bottom: 28px; }
+
+  /* ===== Card list ===== */
+  .card-list { display: flex; flex-direction: column; gap: 8px; }
+  .card-item {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; transition: all 0.15s;
+  }
+  .card-item:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateX(3px); }
+  .card-item-word { font-size: 22px; font-weight: 800; min-width: 80px; }
+  .card-item-info { flex: 1; }
+  .card-item-meaning { font-size: 14px; color: var(--text); font-weight: 500; }
+  .card-item-reading { font-size: 12px; color: var(--text3); }
+  .card-item-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .badge-new { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue); }
+  .badge-due { background: var(--accent-light); color: var(--accent-text); border: 1px solid var(--accent); }
+  .badge-ok  { background: var(--surface2); color: var(--text3); border: 1.5px solid var(--border); }
+
+  /* ===== Import modal ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(45,10,30,0.6);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100; padding: 16px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    backdrop-filter: blur(6px);
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 28px; max-width: 480px; width: 100%;
+    box-shadow: var(--shadow-lg); border: 2px solid var(--border);
+    transform: translateY(20px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .modal-sub { font-size: 14px; color: var(--text2); margin-bottom: 20px; }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section-title { font-size: 11px; font-weight: 700; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.8px; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ===== Tabs ===== */
+  .tabs { display: flex; gap: 4px; background: var(--surface2); padding: 4px; border-radius: var(--radius-sm); margin-bottom: 20px; border: 2px solid var(--border); }
+  .tab { flex: 1; padding: 9px; text-align: center; font-size: 13px; font-weight: 700; cursor: pointer; border-radius: 8px; color: var(--text3); transition: all 0.15s; border: none; background: transparent; }
+  .tab.active { background: var(--surface); color: var(--accent); box-shadow: var(--shadow); }
+
+  /* ===== Stats view ===== */
+  .stats-period-tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px;
+  }
+  .period-tab {
+    padding: 10px; text-align: center; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 700; cursor: pointer; border: 2px solid var(--border);
+    background: var(--surface); color: var(--text3); transition: all 0.15s;
+  }
+  .period-tab.active {
+    background: var(--accent-light); color: var(--accent-text); border-color: var(--accent);
+  }
+
+  .stats-summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px;
+  }
+  .summary-box {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 10px; text-align: center;
+  }
+  .summary-box .s-num { font-size: 26px; font-weight: 800; line-height: 1; }
+  .summary-box .s-label { font-size: 11px; color: var(--text3); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+  .summary-box.accuracy .s-num { color: var(--teal, #2d9e6b); }
+  .summary-box.reviewed .s-num { color: var(--accent); }
+  .summary-box.streak   .s-num { color: var(--gold, #f4a300); }
+
+  /* Bar chart */
+  .chart-section { margin-bottom: 20px; }
+  .chart-title { font-size: 13px; font-weight: 700; color: var(--text2); margin-bottom: 12px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 6px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 12px; color: var(--text3); min-width: 36px; text-align: right; font-weight: 600; }
+  .bar-track { flex: 1; background: var(--surface2); border-radius: 99px; height: 22px; overflow: hidden; border: 1.5px solid var(--border); position: relative; }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, #e8315a, #ff8fab);
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+    min-width: 0;
+  }
+  .bar-fill.zero { background: var(--surface2); }
+  .bar-val { font-size: 11px; font-weight: 700; color: white; white-space: nowrap; }
+  .bar-val.outside { color: var(--text3); position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+
+  /* Accuracy bar (green) */
+  .bar-fill.acc { background: linear-gradient(90deg, #2d9e6b, #52d49a); }
+
+  /* Empty state */
+  .stats-empty {
+    text-align: center; padding: 48px 20px;
+    color: var(--text3); font-size: 14px;
+  }
+  .stats-empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* ===== Dictionary view ===== */
+  .dict-search-wrap { position: relative; margin-bottom: 12px; }
+  .dict-search {
+    width: 100%; padding: 12px 16px 12px 42px;
+    border: 2px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 15px; background: var(--surface); color: var(--text);
+    outline: none; transition: border-color 0.15s;
+  }
+  .dict-search:focus { border-color: var(--accent); }
+  .dict-search-icon {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; pointer-events: none;
+  }
+  .dict-count { font-size: 12px; color: var(--text3); margin-bottom: 10px; font-weight: 600; }
+  .dict-list { display: flex; flex-direction: column; gap: 8px; }
+  .dict-item {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px; transition: all 0.15s;
+  }
+  .dict-item:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .dict-item.added { opacity: 0.5; }
+  .dict-item-word { font-size: 22px; font-weight: 800; min-width: 90px; color: var(--text); }
+  .dict-item-info { flex: 1; min-width: 0; }
+  .dict-item-meaning { font-size: 14px; color: var(--text); font-weight: 500; }
+  .dict-item-reading { font-size: 12px; color: var(--text3); }
+  .dict-item-tag { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .dict-add-btn {
+    padding: 7px 14px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700;
+    cursor: pointer; border: 2px solid; white-space: nowrap; transition: all 0.15s; flex-shrink: 0;
+  }
+  .dict-add-btn.can-add {
+    background: var(--accent-light); color: var(--accent-text); border-color: var(--accent);
+  }
+  .dict-add-btn.can-add:hover { background: var(--accent); color: #fff; }
+  .dict-add-btn.in-deck {
+    background: var(--surface2); color: var(--text3); border-color: var(--border); cursor: default;
+  }
+
+  /* ===== Online search (Jisho) ===== */
+  .online-search-wrap {
+    display: flex; gap: 8px; margin-bottom: 16px;
+  }
+  .online-search-input {
+    flex: 1; padding: 12px 16px;
+    border: 2px solid var(--border); border-radius: var(--radius-sm);
+    font-size: 15px; background: var(--surface); color: var(--text);
+    outline: none; transition: border-color 0.15s;
+  }
+  .online-search-input:focus { border-color: var(--accent); }
+  .jisho-results { display: flex; flex-direction: column; gap: 10px; }
+  .jisho-item {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius-sm); padding: 16px;
+    transition: border-color 0.15s;
+  }
+  .jisho-item:hover { border-color: var(--accent); }
+  .jisho-item-header { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .jisho-word { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1.1; }
+  .jisho-reading { font-size: 14px; color: var(--text3); margin-top: 2px; }
+  .jisho-badges { display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; }
+  .jisho-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 7px;
+    border-radius: 99px; white-space: nowrap;
+  }
+  .badge-common { background: var(--teal-light,#d4f5e9); color: var(--green,#2d9e6b); border: 1px solid var(--green,#2d9e6b); }
+  .badge-jlpt   { background: var(--gold-light,#fff8e1); color: var(--gold,#f4a300); border: 1px solid var(--gold,#f4a300); }
+  .jisho-senses { margin-bottom: 12px; }
+  .jisho-sense  { margin-bottom: 6px; }
+  .sense-pos { font-size: 10px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  .sense-def { font-size: 14px; color: var(--text); font-weight: 500; }
+  .jisho-item-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .jisho-link { font-size: 12px; color: var(--blue,#0096c7); text-decoration: none; font-weight: 600; }
+  .jisho-link:hover { text-decoration: underline; }
+  .jisho-loading { text-align: center; padding: 32px; color: var(--text3); font-size: 15px; }
+  .jisho-empty  { text-align: center; padding: 32px; color: var(--text3); }
+  .jisho-empty-icon { font-size: 40px; margin-bottom: 8px; }
+  /* ===== Create-card form ===== */
+  .create-form { display: flex; flex-direction: column; gap: 14px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-label {
+    font-size: 12px; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .form-label span { font-weight: 400; color: var(--text3); text-transform: none; letter-spacing: 0; }
+  .form-input, .form-textarea {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    font-size: 15px; font-family: inherit;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+  .form-textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
+  .form-input.big { font-size: 22px; font-weight: 700; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .form-success {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--green-light); border: 2px solid var(--green);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    color: var(--green); font-weight: 600; font-size: 14px;
+  }
+
+  .cors-fallback {
+    background: var(--accent-light); border: 2px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 20px; text-align: center;
+    margin-top: 12px;
+  }
+  .cors-fallback p { font-size: 14px; color: var(--text2); margin-bottom: 14px; }
+
+  /* ===== Quiz Mode ===== */
+  .quiz-question { text-align: center; margin-bottom: 24px; }
+  .quiz-word { font-size: 48px; font-weight: 800; color: var(--text); line-height: 1.1; margin-bottom: 6px; }
+  .quiz-reading { font-size: 18px; color: var(--text3); margin-bottom: 4px; }
+  .quiz-tag { font-size: 12px; color: var(--text3); }
+  .quiz-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  .quiz-choice {
+    padding: 14px 12px; border: 2px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--surface);
+    color: var(--text); font-size: 14px; font-weight: 500;
+    cursor: pointer; text-align: left; line-height: 1.4;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-choice:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); }
+  .quiz-choice.correct  { border-color: var(--green) !important; background: var(--green-light) !important; color: var(--green); }
+  .quiz-choice.wrong    { border-color: var(--red)   !important; background: var(--red-light)   !important; color: var(--red); }
+  .quiz-choice:disabled { cursor: default; }
+  .quiz-feedback { text-align: center; font-size: 15px; font-weight: 600; min-height: 24px; margin-bottom: 12px; }
+  .quiz-feedback.ok  { color: var(--green); }
+  .quiz-feedback.bad { color: var(--red); }
+  .quiz-progress-text { text-align: center; font-size: 13px; color: var(--text3); margin-bottom: 16px; }
+  .quiz-result { text-align: center; padding: 32px 16px; }
+  .quiz-result-icon { font-size: 48px; letter-spacing: 6px; margin-bottom: 12px; }
+  .quiz-result-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .quiz-result-score { font-size: 18px; color: var(--text2); margin-bottom: 24px; }
+  .quiz-btn-row { display: flex; gap: 10px; justify-content: center; }
+
+
+  /* ===== Quiz history ===== */
+  .quiz-hist-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .quiz-hist-row:last-child { border-bottom: none; }
+  .quiz-hist-date { font-size: 12px; color: var(--text3); min-width: 70px; }
+  .quiz-hist-bar-wrap { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .quiz-hist-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.4s; }
+  .quiz-hist-score { font-size: 13px; font-weight: 700; color: var(--text); min-width: 56px; text-align: right; }
+  .quiz-hist-pct { font-size: 12px; color: var(--text3); min-width: 38px; text-align: right; }
+  .quiz-hist-empty { text-align: center; padding: 20px; color: var(--text3); font-size: 14px; }
+
+  /* ===== Edit / Delete modal ===== */
+  .card-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+  .card-item-actions { display: flex; gap: 6px; margin-left: auto; flex-shrink: 0; }
+  .card-action-btn {
+    background: none; border: 1.5px solid var(--border);
+    border-radius: 8px; padding: 5px 9px; cursor: pointer;
+    font-size: 13px; color: var(--text2);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .card-action-btn:hover { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  .card-action-btn.del:hover { border-color: var(--red); background: var(--red-light); color: var(--red); }
+
+  /* ===== Home nav cards ===== */
+  .home-nav-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 18px 12px;
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: var(--radius); cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  }
+  .home-nav-card:hover { border-color: var(--accent); background: var(--accent-light); transform: translateY(-2px); }
+  .home-nav-card:active { transform: scale(0.97); }
+  .home-nav-icon { font-size: 28px; }
+  .home-nav-label { font-size: 13px; font-weight: 700; color: var(--text2); }
+
+  /* ===== Sort chips ===== */
+  .sort-chip {
+    font-size: 12px; font-weight: 600; padding: 5px 10px;
+    border: 1.5px solid var(--border); border-radius: 99px;
+    background: var(--surface); color: var(--text2);
+    cursor: pointer; transition: all 0.15s; white-space: nowrap;
+  }
+  .sort-chip:hover { border-color: var(--accent); color: var(--accent); }
+  .sort-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* ===== Misc ===== */
+  .hidden { display: none !important; }
+  input[type="file"] { display: none; }
+  .divider { height: 2px; background: var(--border); margin: 20px 0; border-radius: 99px; }
+  .text-muted { color: var(--text3); font-size: 13px; }
+  .mt-12 { margin-top: 12px; }
+
+  /* ===== Mobile / Touch optimizations ===== */
+  * { -webkit-tap-highlight-color: transparent; }
+  button, a, [onclick] { touch-action: manipulation; }
+  .flashcard-scene { touch-action: manipulation; }
+  /* Prevent text selection / drag across the whole app */
+  body { user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+
+  /* Prevent input zoom on iOS (requires ≥16px) */
+  input, textarea, select,
+  .form-input, .form-textarea, .dict-search, .online-search-input {
+    font-size: 16px !important;
+  }
+
+  /* Safe area – account for iPhone notch and home bar */
+  .app {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ===== Bottom navigation bar ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 2px solid var(--border);
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 50;
+    box-shadow: 0 -4px 20px rgba(232,49,90,0.12);
+  }
+  .bottom-nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center;
+    padding: 9px 4px 7px;
+    background: none; border: none; cursor: pointer;
+    font-size: 10px; font-weight: 700; color: var(--text3);
+    gap: 3px; transition: color 0.15s;
+    touch-action: manipulation;
+  }
+  .bottom-nav-btn .nav-icon { font-size: 20px; line-height: 1; transition: transform 0.15s; }
+  .bottom-nav-btn.active { color: var(--accent); }
+  .bottom-nav-btn.active .nav-icon { transform: scale(1.18); }
+  .bottom-nav-btn:active .nav-icon { transform: scale(0.9); }
+
+  /* ===== Mobile-sheet modal (slides up from bottom on small screens) ===== */
+  @media (max-width: 600px) {
+    .modal-overlay {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .modal {
+      border-radius: var(--radius) var(--radius) 0 0;
+      max-width: 100%;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(30px);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    /* Sheet drag handle indicator */
+    .modal::before {
+      content: '';
+      display: block;
+      width: 40px; height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      margin: 0 auto 16px;
+    }
+  }
+
+  /* ===== Help modal ===== */
+  .help-section {
+    margin-bottom: 24px;
+  }
+  .help-section-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 800; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 10px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+  }
+  .help-section-title .h-icon { font-size: 18px; }
+  .help-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 0; border-bottom: 1px solid var(--border);
+    font-size: 14px; line-height: 1.5;
+  }
+  .help-row:last-child { border-bottom: none; }
+  .help-key {
+    min-width: 80px; font-weight: 700; color: var(--accent);
+    font-size: 13px; padding-top: 1px; flex-shrink: 0;
+  }
+  .help-val { color: var(--text); }
+  .help-chip {
+    display: inline-block; background: var(--surface2);
+    border: 1.5px solid var(--border); border-radius: 6px;
+    padding: 2px 8px; font-size: 12px; font-weight: 700;
+    color: var(--text2); margin: 0 2px; white-space: nowrap;
+  }
+  .help-chip.green { background: var(--green-light); border-color: var(--green); color: var(--green); }
+  .help-chip.red   { background: var(--red-light);   border-color: var(--red);   color: var(--red); }
+  .help-chip.blue  { background: var(--blue-light);  border-color: var(--blue);  color: var(--blue); }
+  .help-chip.gold  { background: var(--gold-light);  border-color: var(--gold);  color: var(--gold); }
+  .help-tip {
+    background: var(--accent-light); border: 1.5px solid var(--accent);
+    border-radius: var(--radius-sm); padding: 10px 14px;
+    font-size: 13px; color: var(--accent-text); line-height: 1.6;
+    margin-top: 10px;
+  }
+
+  /* ===== Swipe hint on flashcard ===== */
+  .swipe-hint {
+    text-align: center; font-size: 11px; color: var(--text3);
+    margin-top: -10px; margin-bottom: 10px;
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .swipe-hint { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <span class="logo-icon">🌸</span>
+      <div class="logo-text">
+        <span class="logo-main">ヤバい<span>単語帳</span></span>
+        <span class="logo-sub">Japanese Slang Flashcards</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline btn-sm btn-icon" onclick="openHelp()" title="How to use">？</button>
+    </div>
+  </div>
+
+  <!-- ===== HOME VIEW ===== -->
+  <div id="view-home">
+
+    <!-- Hero banner -->
+    <div class="hero-banner">
+      <div class="hero-greeting">🎌 Let's study today!</div>
+      <div class="hero-title">Learn Japanese Slang</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box due">
+        <span class="stat-emoji">🌸</span>
+        <div class="stat-number" id="stat-due">0</div>
+        <div class="stat-label">Due today</div>
+      </div>
+      <div class="stat-box new">
+        <span class="stat-emoji">⭐</span>
+        <div class="stat-number" id="stat-new">0</div>
+        <div class="stat-label">New</div>
+      </div>
+      <div class="stat-box total">
+        <span class="stat-emoji">📚</span>
+        <div class="stat-number" id="stat-total">0</div>
+        <div class="stat-label">Total cards</div>
+      </div>
+    </div>
+
+    <button class="study-btn" id="study-btn" onclick="startStudy()">
+      Study Now
+    </button>
+    <button class="btn btn-outline" id="quiz-btn" onclick="startQuiz()" style="width:100%;margin-top:10px;font-size:15px;padding:12px">🎯 Quiz Mode</button>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;">
+      <button class="home-nav-card" onclick="showView('dict')">
+        <span class="home-nav-icon">📖</span>
+        <span class="home-nav-label">Dictionary</span>
+      </button>
+      <button class="home-nav-card" onclick="showView('browse')">
+        <span class="home-nav-icon">☰</span>
+        <span class="home-nav-label">All Cards</span>
+      </button>
+      <button class="home-nav-card" onclick="showView('stats')">
+        <span class="home-nav-icon">📊</span>
+        <span class="home-nav-label">Stats</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== STUDY VIEW ===== -->
+  <div id="view-study" class="hidden">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="study-progress" style="width:0%"></div>
+    </div>
+    <div class="progress-text" id="study-count">0 / 0</div>
+
+    <!-- Flashcard -->
+    <div class="swipe-hint" id="swipe-hint">👆 Tap to flip</div>
+    <div class="flashcard-scene" id="flashcard-scene" onclick="flipCard()">
+      <div class="flashcard-wrapper" id="flashcard">
+        <!-- Front -->
+        <div class="flashcard-face front">
+          <div class="card-tag" id="card-tags">slang</div>
+          <div class="card-word" id="card-word">ヤバい</div>
+          <div class="card-reading" id="card-reading">やばい</div>
+          <div class="card-hint">👆 Tap to reveal meaning</div>
+        </div>
+        <!-- Back -->
+        <div class="flashcard-face back">
+          <div class="card-tag" id="card-tags-back">slang</div>
+          <div class="card-meaning" id="card-meaning">awesome / terrible / crazy</div>
+          <div class="card-example-ja" id="card-example-ja">このラーメン、ヤバくない？</div>
+          <div class="card-example-en" id="card-example-en">This ramen is insane, right?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating buttons (hidden until flipped) -->
+    <div id="rating-area">
+      <div class="rating-section">
+        <div class="rating-label">How well did you remember?</div>
+        <div class="rating-buttons">
+          <button class="rate-btn rate-again" onclick="rate(0)">Again<span class="label">Forgot</span></button>
+          <button class="rate-btn rate-hard"  onclick="rate(3)">Hard<span class="label">Difficult</span></button>
+          <button class="rate-btn rate-good"  onclick="rate(4)">Good<span class="label">Correct</span></button>
+          <button class="rate-btn rate-easy"  onclick="rate(5)">Easy<span class="label">Perfect</span></button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-outline btn-sm" onclick="showView('home')" style="margin-top:4px">← Back to home</button>
+  </div>
+
+  <!-- ===== SESSION DONE VIEW ===== -->
+  <div id="view-done" class="hidden">
+    <div class="session-done">
+      <div class="done-icon">🎉</div>
+      <div class="done-title">Session complete!</div>
+      <div class="done-sub" id="done-sub">You reviewed cards today.</div>
+      <button class="btn btn-primary" onclick="showView('home')">Back to home</button>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ VIEW ===== -->
+  <div id="view-quiz" class="hidden">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="quiz-progress" style="width:0%"></div>
+    </div>
+    <div class="quiz-progress-text" id="quiz-count">0 / 0</div>
+
+    <!-- Question -->
+    <div id="quiz-question-area">
+      <div class="quiz-question">
+        <div class="quiz-tag" id="quiz-tag">slang</div>
+        <div class="quiz-word" id="quiz-word">ヤバい</div>
+        <div class="quiz-reading" id="quiz-reading">やばい</div>
+      </div>
+      <div class="quiz-choices" id="quiz-choices"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+      <button class="btn btn-primary" id="quiz-next-btn" onclick="quizNext()" style="width:100%;display:none">Next →</button>
+    </div>
+
+    <!-- Results screen -->
+    <div id="quiz-result-area" class="hidden">
+      <div class="quiz-result">
+        <div class="quiz-result-icon" id="quiz-result-icon">🎉</div>
+        <div class="quiz-result-title" id="quiz-result-title">Quiz complete!</div>
+        <div class="quiz-result-score" id="quiz-result-score"></div>
+        <div class="quiz-btn-row">
+          <button class="btn btn-primary" onclick="startQuiz()">Play again</button>
+          <button class="btn btn-outline" onclick="showView('home')">← Home</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-outline btn-sm" onclick="showView('home')" style="margin-top:8px" id="quiz-back-btn">← Back to home</button>
+  </div>
+
+  <!-- ===== DICTIONARY VIEW ===== -->
+  <div id="view-dict" class="hidden">
+    <div class="section-header">
+      <span class="section-title">📖 Dictionary</span>
+      <button class="btn btn-outline btn-sm" onclick="showView('home')">← Home</button>
+    </div>
+
+    <!-- Dict tabs -->
+    <div class="stats-period-tabs" style="margin-bottom:16px;">
+      <button class="period-tab active" id="dict-tab-curated" onclick="switchDictTab('curated',this)">📚 Curated</button>
+      <button class="period-tab" id="dict-tab-online" onclick="switchDictTab('online',this)">🌐 Search Online</button>
+      <button class="period-tab" id="dict-tab-create" onclick="switchDictTab('create',this)">✏️ Create Card</button>
+    </div>
+
+    <!-- Curated panel -->
+    <div id="dict-panel-curated">
+      <div class="dict-search-wrap">
+        <span class="dict-search-icon">🔍</span>
+        <input class="dict-search" id="dict-search" type="text"
+          placeholder="Search words, readings, meanings…"
+          oninput="renderDictionary()">
+      </div>
+      <div class="dict-count" id="dict-count"></div>
+      <div class="dict-list" id="dict-list"></div>
+    </div>
+
+    <!-- Online / Jisho panel -->
+    <div id="dict-panel-online" class="hidden">
+      <div class="online-search-wrap">
+        <input class="online-search-input" id="jisho-input"
+          placeholder="Search any Japanese word or English…"
+          onkeydown="if(event.key==='Enter')doJishoSearch()">
+        <button class="btn btn-primary" onclick="doJishoSearch()">Search</button>
+      </div>
+      <div id="jisho-results"></div>
+    </div>
+
+    <!-- Create card panel -->
+    <div id="dict-panel-create" class="hidden">
+      <div id="create-success" class="hidden"></div>
+      <div class="create-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Word <span>*</span></label>
+            <input class="form-input big" id="cf-word" placeholder="e.g. ぴえん" autocomplete="off" oninput="scheduleAutoFill()">
+            <div id="cf-lookup-status" style="font-size:12px;color:var(--text3);margin-top:4px;min-height:16px"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Reading <span>(ふりがな)</span></label>
+            <input class="form-input" id="cf-reading" placeholder="e.g. ぴえん" autocomplete="off">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Meaning <span>*</span></label>
+          <input class="form-input" id="cf-meaning" placeholder="e.g. sad / about to cry" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Example sentence <span>(Japanese)</span></label>
+          <textarea class="form-textarea" id="cf-ex-ja" placeholder="e.g. ぴえんすぎる…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Example sentence <span>(English)</span></label>
+          <textarea class="form-textarea" id="cf-ex-en" placeholder="e.g. I'm so sad…"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags <span>(comma-separated, optional)</span></label>
+          <input class="form-input" id="cf-tags" placeholder="e.g. slang, teen, internet" autocomplete="off">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" style="flex:1" onclick="saveCustomCard()">＋ Add Card to Deck</button>
+          <button class="btn btn-outline" onclick="clearCreateForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== STATS VIEW ===== -->
+  <div id="view-stats" class="hidden">
+    <div class="section-header">
+      <span class="section-title">📊 Your Stats</span>
+      <button class="btn btn-outline btn-sm" onclick="showView('home')">← Home</button>
+    </div>
+
+    <!-- Period tabs -->
+    <div class="stats-period-tabs">
+      <button class="period-tab active" onclick="switchPeriod('today', this)">Today</button>
+      <button class="period-tab" onclick="switchPeriod('week', this)">This week</button>
+      <button class="period-tab" onclick="switchPeriod('month', this)">This month</button>
+    </div>
+
+    <!-- Summary numbers -->
+    <div class="stats-summary">
+      <div class="summary-box reviewed">
+        <div class="s-num" id="s-reviewed">0</div>
+        <div class="s-label">Reviewed</div>
+      </div>
+      <div class="summary-box accuracy">
+        <div class="s-num" id="s-accuracy">—</div>
+        <div class="s-label">Accuracy</div>
+      </div>
+      <div class="summary-box streak">
+        <div class="s-num" id="s-streak">0</div>
+        <div class="s-label">🔥 Day streak</div>
+      </div>
+    </div>
+
+    <!-- Chart area -->
+    <div class="card">
+      <div class="chart-section">
+        <div class="chart-title" id="chart-title">Cards reviewed per day</div>
+        <div class="bar-chart" id="bar-chart"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="chart-section" style="margin-bottom:0">
+        <div class="chart-title">Accuracy per day (%)</div>
+        <div class="bar-chart" id="acc-chart"></div>
+      </div>
+    </div>
+
+    <div id="stats-empty" class="stats-empty hidden">
+      <div class="stats-empty-icon">📭</div>
+      No data yet. Start studying to see your stats!
+    </div>
+
+    <!-- Quiz history -->
+    <div class="card" id="quiz-history-card" style="margin-top:16px">
+      <div class="chart-title" style="margin-bottom:12px">🎯 Quiz History</div>
+      <div id="quiz-history-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== BROWSE VIEW ===== -->
+  <div id="view-browse" class="hidden">
+    <div class="section-header">
+      <span class="section-title">All cards (<span id="browse-count">0</span>)</span>
+    </div>
+    <div class="dict-search-wrap" style="margin-bottom:12px">
+      <span class="dict-search-icon">🔍</span>
+      <input class="dict-search" id="browse-search" type="text"
+        placeholder="Search your cards or find words to add…"
+        oninput="renderBrowse()">
+    </div>
+    <div id="browse-tabs-row">
+      <div class="tabs">
+        <button class="tab active" onclick="filterCards('all', this)">All</button>
+        <button class="tab" onclick="filterCards('due', this)">Due</button>
+        <button class="tab" onclick="filterCards('new', this)">New</button>
+      </div>
+      <!-- Sort controls -->
+      <div style="display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap;">
+        <span style="font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;">Sort:</span>
+        <button class="sort-chip active" id="sort-default"  onclick="setSort('default',this)">Default</button>
+        <button class="sort-chip"        id="sort-kana"     onclick="setSort('kana',this)">あ 50音順</button>
+        <button class="sort-chip"        id="sort-reviews"  onclick="setSort('reviews',this)">🔁 Reviews</button>
+        <button class="sort-chip"        id="sort-mastered" onclick="setSort('mastered',this)">⭐ Mastery</button>
+        <button class="sort-chip"        id="sort-hardest"  onclick="setSort('hardest',this)">😅 Hardest</button>
+      </div>
+    </div>
+    <div class="card-list" id="card-list"></div>
+    <div id="browse-dict-results"></div>
+  </div>
+
+</div><!-- end .app -->
+
+<!-- ===== BOTTOM NAVIGATION ===== -->
+<nav class="bottom-nav" id="bottom-nav">
+  <button class="bottom-nav-btn active" id="nav-home" onclick="showView('home')">
+    <span class="nav-icon">🏠</span>Home
+  </button>
+  <button class="bottom-nav-btn" id="nav-study" onclick="startStudy()">
+    <span class="nav-icon">⛩️</span>Study
+  </button>
+  <button class="bottom-nav-btn" id="nav-quiz" onclick="startQuiz()">
+    <span class="nav-icon">🎯</span>Quiz
+  </button>
+  <button class="bottom-nav-btn" id="nav-dict" onclick="showView('dict')">
+    <span class="nav-icon">📖</span>Dict
+  </button>
+  <button class="bottom-nav-btn" id="nav-stats" onclick="showView('stats')">
+    <span class="nav-icon">📊</span>Stats
+  </button>
+</nav>
+
+<!-- ===== EDIT CARD MODAL ===== -->
+<div class="modal-overlay" id="edit-modal" onclick="handleEditModalClick(event)">
+  <div class="modal">
+    <div class="modal-title">Edit Card</div>
+    <input type="hidden" id="edit-card-id">
+    <div class="create-form" style="margin-top:16px">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Word</label>
+          <input class="form-input big" id="ef-word" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Reading</label>
+          <input class="form-input" id="ef-reading" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Meaning</label>
+        <input class="form-input" id="ef-meaning" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Example <span>(Japanese)</span></label>
+        <textarea class="form-textarea" id="ef-ex-ja"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Example <span>(English)</span></label>
+        <textarea class="form-textarea" id="ef-ex-en"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tags</label>
+        <input class="form-input" id="ef-tags" autocomplete="off">
+      </div>
+    </div>
+    <div class="modal-footer" style="margin-top:16px">
+      <button class="btn btn-outline" onclick="closeEditCard()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditCard()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HELP MODAL ===== -->
+<div class="modal-overlay" id="help-modal" onclick="handleHelpModalClick(event)">
+  <div class="modal">
+    <div class="modal-title">📖 How to Use</div>
+    <div class="modal-sub">A quick guide to everything in ヤバい単語帳</div>
+
+    <!-- Flashcards -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">⛩️</span>Flashcard Study</div>
+      <div class="help-row">
+        <span class="help-key">① Tap</span>
+        <span class="help-val">Tap the card to flip it and reveal the meaning &amp; example sentence</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">② Rate it</span>
+        <span class="help-val">
+          <span class="help-chip red">Again</span> Forgot it &nbsp;
+          <span class="help-chip">Hard</span> Struggled &nbsp;
+          <span class="help-chip green">Good</span> Got it &nbsp;
+          <span class="help-chip blue">Easy</span> Perfect
+        </span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Swipe</span>
+        <span class="help-val">On mobile, after flipping: <b>swipe right → Good</b> / <b>swipe left → Again</b></span>
+      </div>
+      <div class="help-tip">💡 Short daily sessions beat marathon cramming! The app automatically schedules each card's next review based on how well you know it.</div>
+    </div>
+
+    <!-- SRS -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">🧠</span>How SRS Works</div>
+      <div class="help-row">
+        <span class="help-key">The idea</span>
+        <span class="help-val">Cards you know well appear less often. Cards you struggle with come back sooner. The interval grows automatically each time you rate a card.</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Card status</span>
+        <span class="help-val">
+          <span class="help-chip blue">NEW</span> Not studied yet &nbsp;
+          <span class="help-chip red">DUE</span> Ready for review &nbsp;
+          <span class="help-chip">OK</span> Waiting until next due date
+        </span>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">🎯</span>Quiz Mode</div>
+      <div class="help-row">
+        <span class="help-key">How to play</span>
+        <span class="help-val">Pick the correct meaning from 4 choices. 20 random questions per round.</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Score</span>
+        <span class="help-val">
+          <span class="help-chip gold">🍣🍣🍣</span> 80%+ &nbsp;
+          <span class="help-chip">🍣🍣</span> 50%+ &nbsp;
+          <span class="help-chip">🍣</span> Keep practicing!
+        </span>
+      </div>
+    </div>
+
+    <!-- Adding words -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">➕</span>Adding Words</div>
+      <div class="help-row">
+        <span class="help-key">Curated list</span>
+        <span class="help-val">📖 Dict → Curated — 253 words, unadded ones shown with ＋ Add button</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Search &amp; add</span>
+        <span class="help-val">☰ All Cards → search bar — finds words in your deck AND unadded dictionary words side by side</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Search online</span>
+        <span class="help-val">📖 Dict → 🌐 Online — look up any word on Jisho and add it to your deck</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Create your own</span>
+        <span class="help-val">📖 Dict → ✏️ Create — type a word and Reading / Meaning / Tags auto-fill from Jisho</span>
+      </div>
+    </div>
+
+    <!-- Browse & manage -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">☰</span>Managing Cards</div>
+      <div class="help-row">
+        <span class="help-key">All Cards</span>
+        <span class="help-val">Tap <b>All Cards</b> on the home screen to browse your full deck</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Sort</span>
+        <span class="help-val">Default · あ Kana order · 🔁 Reviews · ⭐ Mastery · 😅 Hardest first</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Edit / Delete</span>
+        <span class="help-val">Tap <b>✏️</b> to edit a card or <b>🗑️</b> to delete it</span>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="help-section">
+      <div class="help-section-title"><span class="h-icon">📊</span>Stats</div>
+      <div class="help-row">
+        <span class="help-key">What's tracked</span>
+        <span class="help-val">Cards reviewed · accuracy · daily streak · bar charts by day · quiz history</span>
+      </div>
+      <div class="help-row">
+        <span class="help-key">Periods</span>
+        <span class="help-val">Switch between Today / This week / This month at the top of the Stats view</span>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div class="help-section" style="margin-bottom:0">
+      <div class="help-section-title"><span class="h-icon">🗑️</span>Reset Data</div>
+      <div class="help-row">
+        <span class="help-key">Fresh start</span>
+        <span class="help-val">Tap the button below to wipe all progress and history</span>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="margin-top:20px;flex-direction:column;gap:8px">
+      <button class="btn btn-primary" style="width:100%" onclick="closeHelp()">Got it — let's study! 🌸</button>
+      <button class="btn btn-outline" style="width:100%;color:var(--red);border-color:var(--red)" onclick="resetAllData()">🗑️ Reset all data</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ============================================================
+//  DATA — Built-in Japanese Slang Cards
+// ============================================================
+const BUILTIN_CARDS = [
+  { word:"ヤバい",   reading:"やばい",    meaning:"awesome / terrible / crazy",         exJa:"このラーメン、ヤバくない？",              exEn:"This ramen is insane, right?",               tags:"slang" },
+  { word:"めっちゃ", reading:"めっちゃ",  meaning:"very / extremely (Kansai origin)",   exJa:"めっちゃ眠い。",                           exEn:"I'm super sleepy.",                          tags:"slang" },
+  { word:"マジ",     reading:"まじ",      meaning:"seriously / really / for real",      exJa:"マジで？信じられない！",                   exEn:"Seriously? I can't believe it!",             tags:"slang" },
+  { word:"ガチ",     reading:"がち",      meaning:"totally serious / legit",            exJa:"ガチで練習したよ。",                       exEn:"I trained for real.",                        tags:"slang" },
+  { word:"うざい",   reading:"うざい",    meaning:"annoying / irritating",              exJa:"あの音、うざい。",                         exEn:"That sound is so annoying.",                 tags:"slang" },
+  { word:"きもい",   reading:"きもい",    meaning:"gross / creepy (from 気持ち悪い)",   exJa:"それ、きもすぎる。",                       exEn:"That's way too creepy.",                     tags:"slang" },
+  { word:"ダルい",   reading:"だるい",    meaning:"sluggish / tedious / a drag",        exJa:"月曜日ってダルくない？",                   exEn:"Isn't Monday such a drag?",                  tags:"slang" },
+  { word:"しんどい", reading:"しんどい",  meaning:"exhausting / tough",                 exJa:"今日は仕事がしんどかった。",               exEn:"Work was rough today.",                      tags:"slang,kansai" },
+  { word:"草",       reading:"くさ",      meaning:"LOL / lmao (internet slang)",        exJa:"それ草すぎる。",                           exEn:"That's hilarious lol.",                      tags:"internet,slang" },
+  { word:"エモい",   reading:"えもい",    meaning:"emotional / moving / nostalgic",     exJa:"この曲、エモくない？",                     exEn:"Doesn't this song hit different?",           tags:"slang" },
+  { word:"ワンチャン",reading:"わんちゃん",meaning:"maybe / one chance / possibly",     exJa:"ワンチャン合格するかも。",                 exEn:"Maybe I'll pass.",                           tags:"slang" },
+  { word:"ぼっち",   reading:"ぼっち",    meaning:"alone / loner",                      exJa:"ぼっち飯は慣れた。",                       exEn:"I'm used to eating alone.",                  tags:"slang" },
+  { word:"リア充",   reading:"りあじゅう",meaning:"someone with a fulfilling real life",exJa:"あいつ、リア充だよな。",                   exEn:"That guy really has it all.",                tags:"internet,slang" },
+  { word:"ノリ",     reading:"のり",      meaning:"vibe / going along with / groove",   exJa:"ノリが合わないな。",                       exEn:"We're just not on the same wavelength.",     tags:"slang" },
+  { word:"テンション",reading:"てんしょん",meaning:"mood / excitement level (not stress)",exJa:"テンション上がってきた！",               exEn:"I'm getting hyped!",                         tags:"slang" },
+  { word:"ぶっちゃけ",reading:"ぶっちゃけ",meaning:"to be frank / honestly",           exJa:"ぶっちゃけ、どう思う？",                   exEn:"Honestly, what do you think?",               tags:"slang" },
+  { word:"ドン引き", reading:"どんびき",  meaning:"totally put off / shocked/horrified",exJa:"それ聞いてドン引きした。",                 exEn:"I was horrified when I heard that.",         tags:"slang" },
+  { word:"ハマる",   reading:"はまる",    meaning:"to get hooked on / obsessed with",   exJa:"最近アニメにハマってる。",                 exEn:"I've been really into anime lately.",        tags:"slang" },
+  { word:"あざす",   reading:"あざす",    meaning:"thanks (casual, from ありがとうございます)",exJa:"あざす！助かった。",                exEn:"Thanks! You saved me.",                      tags:"slang,casual" },
+  { word:"〜じゃん", reading:"じゃん",    meaning:"isn't it? / right? (sentence ender)",exJa:"それ普通じゃん。",                         exEn:"That's pretty normal, right?",               tags:"slang,grammar" },
+  { word:"てか",     reading:"てか",      meaning:"actually / anyway / rather",         exJa:"てか、なんで来たの？",                     exEn:"Actually, why did you come?",                tags:"slang" },
+  { word:"なんか",   reading:"なんか",    meaning:"like / somehow / kinda (filler)",    exJa:"なんか、最近元気ないんだよね。",           exEn:"Like, I've been feeling kinda down lately.", tags:"slang,casual" },
+  { word:"半端ない", reading:"はんぱない",meaning:"incredible / no joke / insane",      exJa:"この辛さ、半端ない。",                     exEn:"This spiciness is no joke.",                 tags:"slang" },
+  { word:"神",       reading:"かみ",      meaning:"god-tier / amazing (as prefix)",     exJa:"神対応してくれた！",                       exEn:"They handled it perfectly!",                 tags:"slang,internet" },
+  { word:"鬼〜",     reading:"おに",      meaning:"extremely / insanely (intensifier)", exJa:"鬼かわいい！",                             exEn:"Insanely cute!",                             tags:"slang" },
+  { word:"沼る",     reading:"ぬまる",    meaning:"to fall deep into a fandom/obsession",exJa:"このゲームに沼った。",                    exEn:"I fell deep into this game.",                tags:"internet,slang" },
+  { word:"イケメン", reading:"いけめん",  meaning:"handsome guy / good-looking man",    exJa:"あの店員、イケメンだった。",               exEn:"That store clerk was really handsome.",      tags:"slang" },
+  { word:"フツーに", reading:"ふつうに",  meaning:"honestly / actually (used as emphasis)",exJa:"フツーに美味しい。",                    exEn:"Honestly it's actually delicious.",          tags:"slang" },
+  { word:"KY",       reading:"けーわい",  meaning:"can't read the room (空気読めない)", exJa:"あいつ、KYすぎる。",                       exEn:"He can't read the room at all.",             tags:"internet,slang" },
+  { word:"パリピ",   reading:"ぱりぴ",    meaning:"party people / social butterflies",  exJa:"パリピっぽい服だね。",                     exEn:"That outfit looks very party-vibe.",         tags:"slang" },
+  { word:"〜みたいな",reading:"みたいな", meaning:"like / sort of (sentence filler)",   exJa:"なんか、疲れたみたいな。",                 exEn:"Like, I'm kinda tired or whatever.",         tags:"slang,casual" },
+  { word:"チル",     reading:"ちる",      meaning:"chill / relaxing",                   exJa:"今日はチルな一日だった。",                 exEn:"Today was a chill day.",                     tags:"slang" },
+  { word:"卍",       reading:"まんじ",    meaning:"hype / extreme / wild (teen slang)", exJa:"今日の飲み会、卍だった！",                 exEn:"Tonight's party was absolutely wild!",       tags:"slang,teen" },
+  { word:"推し",     reading:"おし",      meaning:"favorite / the one you stan",        exJa:"推しのライブ行ってきた！",                 exEn:"I went to my fave's concert!",               tags:"slang,fandom" },
+  { word:"しか勝たん",reading:"しかかたん",meaning:"only X can win / X is the best",   exJa:"ラーメンしか勝たん。",                     exEn:"Nothing beats ramen.",                       tags:"slang,internet" },
+
+  // ── SNS / Internet ──
+  { word:"バズる",   reading:"ばずる",    meaning:"to go viral",                        exJa:"この動画、めちゃバズってる。",             exEn:"This video is totally going viral.",         tags:"internet,slang" },
+  { word:"乙",       reading:"おつ",      meaning:"good job / thanks (internet shorthand)",exJa:"配信お疲れ、乙！",                     exEn:"Good stream, nice work!",                    tags:"internet,slang" },
+  { word:"垢",       reading:"あか",      meaning:"account (SNS slang)",                exJa:"サブ垢作った。",                           exEn:"I made a secondary account.",                tags:"internet,slang" },
+  { word:"鍵垢",     reading:"かぎあか",  meaning:"private / locked account",           exJa:"鍵垢にしてるから見れない。",               exEn:"It's a private account so you can't see it.",tags:"internet,slang" },
+  { word:"インスタ映え",reading:"いんすたばえ",meaning:"Instagram-worthy / photogenic",  exJa:"このカフェ、インスタ映えするね。",         exEn:"This cafe is so photogenic.",                tags:"internet,slang" },
+  { word:"盛れる",   reading:"もれる",    meaning:"to look great in a photo",           exJa:"この加工、めっちゃ盛れてる！",             exEn:"This filter makes me look amazing!",         tags:"internet,slang" },
+  { word:"飯テロ",   reading:"めしてろ",  meaning:"posting delicious food pics late at night",exJa:"夜中に飯テロやめて。",              exEn:"Stop posting food pics in the middle of the night.",tags:"internet,slang" },
+  { word:"積読",     reading:"つんどく",  meaning:"buying books but never reading them", exJa:"積読がどんどん増えてる。",                exEn:"My unread book pile keeps growing.",          tags:"slang" },
+  { word:"タイパ",   reading:"たいぱ",    meaning:"time performance / time efficiency", exJa:"タイパ悪いから倍速で見る。",               exEn:"Bad time-to-value, so I watch at 2x speed.", tags:"slang,internet" },
+  { word:"コスパ",   reading:"こすぱ",    meaning:"cost performance / value for money", exJa:"このランチ、コスパ最高。",                 exEn:"This lunch has amazing value for money.",    tags:"slang" },
+  { word:"地雷",     reading:"じらい",    meaning:"red flag / trouble person/thing",    exJa:"あの人、地雷っぽい。",                     exEn:"That person seems like a red flag.",         tags:"internet,slang" },
+
+  // ── Personality types ──
+  { word:"陰キャ",   reading:"いんきゃ",  meaning:"introvert / dark / shy type",        exJa:"俺、完全に陰キャだよ。",                   exEn:"I'm totally an introvert.",                  tags:"slang" },
+  { word:"陽キャ",   reading:"ようきゃ",  meaning:"extrovert / bright / social type",   exJa:"陽キャグループに混ざれない。",             exEn:"I can't fit in with the outgoing crowd.",    tags:"slang" },
+  { word:"メンヘラ", reading:"めんへら",  meaning:"emotionally unstable / clingy",      exJa:"メンヘラな彼女で大変だった。",             exEn:"Having a clingy girlfriend was exhausting.", tags:"slang" },
+  { word:"量産型",   reading:"りょうさんがた",meaning:"cookie-cutter type / basic",     exJa:"量産型コーデって言われた。",               exEn:"They said my outfit was basic.",             tags:"slang" },
+  { word:"厨二病",   reading:"ちゅうにびょう",meaning:"middle school syndrome / acting edgy",exJa:"厨二病全開の小説を書いてた。",        exEn:"I used to write super edgy novels.",         tags:"slang" },
+  { word:"界隈",     reading:"かいわい",  meaning:"community / scene / circle",         exJa:"コスプレ界隈では有名人。",                 exEn:"They're famous in the cosplay scene.",       tags:"slang,internet" },
+
+  // ── Emotions & Reactions ──
+  { word:"ウケる",   reading:"うける",    meaning:"that's funny / lol",                 exJa:"それウケるんだけど。",                     exEn:"That's hilarious.",                          tags:"slang" },
+  { word:"ビビる",   reading:"びびる",    meaning:"to be startled / scared / shocked",  exJa:"急に呼ばれてビビった。",                   exEn:"I got startled when they suddenly called me.",tags:"slang" },
+  { word:"テンパる", reading:"てんぱる",  meaning:"to panic / to get flustered",        exJa:"発表前めっちゃテンパった。",               exEn:"I totally panicked before the presentation.",tags:"slang" },
+  { word:"引く",     reading:"ひく",      meaning:"to be put off / to cringe",          exJa:"それはちょっと引くわ。",                   exEn:"That's kind of a turn-off.",                 tags:"slang" },
+  { word:"ぴえん",   reading:"ぴえん",    meaning:"crying / sad (cute internet expression)",exJa:"財布忘れた、ぴえん。",               exEn:"I forgot my wallet, I'm crying.",            tags:"internet,slang,teen" },
+  { word:"びみょー", reading:"びみょー",  meaning:"so-so / kinda off / not great",      exJa:"あの映画びみょーだったな。",               exEn:"That movie was kinda meh.",                  tags:"slang" },
+
+  // ── Daily life ──
+  { word:"チャリ",   reading:"ちゃり",    meaning:"bicycle (casual)",                   exJa:"チャリで来たから汗だくだよ。",             exEn:"I biked here so I'm all sweaty.",            tags:"casual,slang" },
+  { word:"ガン見",   reading:"がんみ",    meaning:"to stare intensely",                 exJa:"知らない人にガン見された。",               exEn:"A stranger stared me down.",                 tags:"slang" },
+  { word:"ガン無視", reading:"がんむし",  meaning:"to totally ignore",                  exJa:"LINEガン無視されてる。",                   exEn:"They're totally ignoring my LINE messages.",  tags:"slang" },
+  { word:"二度寝",   reading:"にどね",    meaning:"going back to sleep after waking",   exJa:"アラーム切って二度寝した。",               exEn:"I turned off my alarm and went back to sleep.",tags:"slang" },
+  { word:"寝落ち",   reading:"ねおち",    meaning:"falling asleep while chatting/gaming",exJa:"通話中に寝落ちしちゃった。",             exEn:"I accidentally fell asleep during the call.",tags:"slang,internet" },
+  { word:"めんどい", reading:"めんどい",  meaning:"annoying / troublesome (casual)",    exJa:"宿題めんどいな〜。",                       exEn:"Homework is such a pain.",                   tags:"casual,slang" },
+  { word:"むずい",   reading:"むずい",    meaning:"difficult / hard (casual)",          exJa:"この問題むずすぎ！",                       exEn:"This problem is way too hard!",              tags:"casual,slang" },
+  { word:"おつかれ", reading:"おつかれ",  meaning:"good work / you worked hard",        exJa:"今日もおつかれ！",                         exEn:"Good work today!",                           tags:"casual,slang" },
+  { word:"モテる",   reading:"もてる",    meaning:"to be popular romantically",         exJa:"なんであいつモテるんだろう。",             exEn:"I wonder why that guy is so popular with girls.",tags:"slang" },
+  { word:"告る",     reading:"こくる",    meaning:"to confess romantic feelings",       exJa:"勇気出して告ったら成功した！",             exEn:"I worked up the courage to confess and it worked!",tags:"slang" },
+  { word:"修羅場",   reading:"しゅらば",  meaning:"intense drama / confrontation",      exJa:"帰ったら修羅場だった。",                   exEn:"When I got home it was absolute chaos.",     tags:"slang" },
+  { word:"キョどる", reading:"きょどる",  meaning:"to act awkward/nervous",             exJa:"好きな人の前でキョどってしまう。",         exEn:"I get so awkward in front of my crush.",     tags:"slang" },
+  { word:"ダサい",   reading:"ださい",    meaning:"uncool / lame / tacky",              exJa:"その服ちょっとダサくない？",               exEn:"Isn't that outfit a bit lame?",              tags:"slang" },
+  { word:"パクる",   reading:"ぱくる",    meaning:"to copy / steal / rip off",          exJa:"そのアイデアパクられた。",                 exEn:"My idea got stolen.",                        tags:"slang" },
+
+  // ── Intensifiers ──
+  { word:"パネえ",   reading:"ぱねえ",    meaning:"incredible / insane (from 半端ない)",exJa:"このステーキ、パネえ量だ。",               exEn:"This steak is an insane portion.",           tags:"slang,teen" },
+  { word:"えぐい",   reading:"えぐい",    meaning:"extreme / insane / intense",         exJa:"えぐい量の宿題が出た。",                   exEn:"They assigned an insane amount of homework.", tags:"slang" },
+  { word:"〜すぎ",   reading:"すぎ",      meaning:"way too ~ / too much",               exJa:"眠すぎて授業に集中できない。",             exEn:"I'm way too sleepy to focus in class.",      tags:"slang,grammar" },
+  { word:"くね？",   reading:"くね",      meaning:"isn't it? / don't you think? (casual)",exJa:"これ面白くね？",                        exEn:"Isn't this interesting?",                    tags:"slang,casual" },
+
+  // ── 流行語 / Trending words ──
+  { word:"それな",    reading:"それな",   meaning:"exactly / that's so true / same",    exJa:"「月曜つらい」「それな〜」",               exEn:"'Mondays are rough.' 'So true.'",            tags:"流行語,slang" },
+  { word:"わかりみ",  reading:"わかりみ", meaning:"I totally get it / so relatable",    exJa:"わかりみが深すぎる。",                     exEn:"That's deeply relatable.",                   tags:"流行語,slang" },
+  { word:"つらみ",    reading:"つらみ",   meaning:"the pain / sadness / I suffer",      exJa:"テスト返ってきた。つらみ。",               exEn:"Got my test back. The pain.",                tags:"流行語,slang" },
+  { word:"尊い",      reading:"とうとい", meaning:"precious / too pure / sacred",       exJa:"二人の掛け合い、尊すぎる……",             exEn:"Their interaction is too precious for this world.",tags:"流行語,fandom" },
+  { word:"刺さる",    reading:"ささる",   meaning:"to resonate / hit home / speak to you",exJa:"この歌詞、めっちゃ刺さる。",            exEn:"These lyrics really hit home.",              tags:"流行語,slang" },
+  { word:"大優勝",    reading:"だいゆうしょう",meaning:"absolute win / this is perfect", exJa:"このコーデ、大優勝じゃん。",              exEn:"This outfit is an absolute win.",            tags:"流行語,slang" },
+  { word:"優勝",      reading:"ゆうしょう",meaning:"(ironic) win / that's amazing",     exJa:"このガチャ、優勝した！",                   exEn:"I won the gacha! Absolute victory!",         tags:"流行語,slang" },
+  { word:"詰んだ",    reading:"つんだ",   meaning:"it's over / I'm done for (chess term)",exJa:"財布も鍵も忘れた。詰んだ。",           exEn:"Forgot my wallet and keys. I'm done.",       tags:"流行語,slang" },
+  { word:"虚無",      reading:"きょむ",   meaning:"the void / feeling empty / nothingness",exJa:"連休終わって虚無になった。",           exEn:"The holiday ended and I feel empty inside.", tags:"流行語,slang" },
+  { word:"推し活",    reading:"おしかつ", meaning:"fandom / supporting your fave idol or character",exJa:"推し活に月3万使ってる。",    exEn:"I spend 30,000 yen a month on stan activities.",tags:"流行語,fandom" },
+  { word:"リアコ",    reading:"りあこ",   meaning:"genuinely in love with an idol or character",exJa:"あのメンバーにリアコなんだよね。",exEn:"I'm genuinely in love with that member.",    tags:"流行語,fandom" },
+  { word:"概念",      reading:"がいねん", meaning:"the concept / the essence of (fandom hyperbole)",exJa:"この子、美の概念じゃん。",    exEn:"This girl IS the concept of beauty.",        tags:"流行語,fandom" },
+  { word:"解釈一致",  reading:"かいしゃくいっち",meaning:"perfectly matches my headcanon/image",exJa:"このファンアート、解釈一致すぎる。",exEn:"This fan art perfectly matches my vision.",  tags:"流行語,fandom" },
+  { word:"供給",      reading:"きょうきゅう",meaning:"official content supply from creators",exJa:"今日の供給多すぎて死ぬ。",          exEn:"There's so much new content today I'm dying.",tags:"流行語,fandom" },
+  { word:"オワコン",  reading:"おわこん", meaning:"past its prime / out of fashion / finished",exJa:"そのネタもうオワコンだよ。",       exEn:"That meme is so over.",                      tags:"流行語,internet" },
+  { word:"沸く",      reading:"わく",     meaning:"to get hyped / to lose it (from excitement)",exJa:"推しのソロ曲発表で沸いた。",     exEn:"I lost it when my fave announced a solo song.",tags:"流行語,fandom" },
+  { word:"ぶち上がる",reading:"ぶちあがる",meaning:"to get extremely hyped / pumped",    exJa:"このイントロでぶち上がった。",             exEn:"This intro got me absolutely hyped.",        tags:"流行語,slang" },
+  { word:"ガチ恋",    reading:"がちこい", meaning:"genuinely falling in love with an idol",exJa:"ガチ恋してると冷静に見られない。",     exEn:"When you're genuinely in love you can't watch objectively.",tags:"流行語,fandom" },
+  { word:"にわか",    reading:"にわか",   meaning:"bandwagon fan / casual fan",          exJa:"にわかって言われたくないから予習した。",   exEn:"I studied up so they wouldn't call me a fake fan.",tags:"流行語,fandom" },
+  { word:"案件",      reading:"あんけん", meaning:"sponsored post / PR deal",            exJa:"この投稿、案件っぽい。",                   exEn:"This post looks sponsored.",                 tags:"流行語,internet" },
+  { word:"ステマ",    reading:"すてま",   meaning:"stealth marketing / undisclosed sponsorship",exJa:"ステマだってバレてた。",          exEn:"It came out that it was hidden advertising.", tags:"流行語,internet" },
+  { word:"課金",      reading:"かきん",   meaning:"spending money in games / microtransactions",exJa:"課金しすぎてやばい。",          exEn:"I spent way too much money in the game.",    tags:"流行語,gaming" },
+  { word:"ガチャ",    reading:"がちゃ",   meaning:"gacha / random loot system",          exJa:"ガチャ100連しても出なかった。",             exEn:"I did 100 pulls and still didn't get it.",   tags:"流行語,gaming" },
+  { word:"天井",      reading:"てんじょう",meaning:"pity system / guaranteed pull cap",  exJa:"天井まで貯めてる。",                       exEn:"I'm saving up to hit the pity cap.",         tags:"流行語,gaming" },
+  { word:"ぶっ壊れ",  reading:"ぶっこわれ",meaning:"broken / overpowered (game slang)", exJa:"このキャラ、ぶっ壊れすぎる。",             exEn:"This character is completely broken/OP.",    tags:"流行語,gaming" },
+  { word:"無双",      reading:"むそう",   meaning:"dominating / going on a rampage",    exJa:"あいつ今日無双してたな。",                 exEn:"He was absolutely dominating today.",        tags:"流行語,gaming,slang" },
+  { word:"異次元",    reading:"いじげん", meaning:"another dimension / out of this world",exJa:"異次元の可愛さだった。",               exEn:"She was on a whole other level of cute.",    tags:"流行語,slang" },
+  { word:"情緒がやばい",reading:"じょうちょがやばい",meaning:"emotions are all over the place",exJa:"この展開、情緒がやばい。",          exEn:"This plot twist has my emotions all over the place.",tags:"流行語,fandom" },
+  { word:"おじさん構文",reading:"おじさんこうぶん",meaning:"the texting style of middle-aged men (excessive emojis/line breaks)",exJa:"おじさん構文で返信来た😅",exEn:"Got a reply in full 'middle-aged man' texting style 😅",tags:"流行語,internet" },
+  { word:"テレワーク",reading:"てれわーく",meaning:"remote work / working from home",    exJa:"テレワークになってから通勤ゼロ。",         exEn:"Since going remote I have zero commute.",    tags:"流行語,work" },
+  { word:"エモさ",    reading:"えもさ",   meaning:"the emotional quality / the nostalgia",exJa:"このエモさ、言葉にできない。",           exEn:"I can't put this emotional feeling into words.",tags:"流行語,slang" },
+  { word:"クソデカ感情",reading:"くそでかかんじょう",meaning:"overwhelming emotions / massive feels",exJa:"クソデカ感情を持て余してる。",  exEn:"I'm overwhelmed by these massive feelings.", tags:"流行語,fandom" },
+  { word:"身バレ",    reading:"みばれ",   meaning:"having your real identity revealed online",exJa:"身バレしたからアカ消した。",        exEn:"My real identity got revealed so I deleted my account.",tags:"流行語,internet" },
+
+  // ── 追加単語 ──
+  { word:"ぴえんこえてぱおん", reading:"ぴえんこえてぱおん", meaning:"beyond crying / super devastated",      exJa:"財布落とした…ぴえんこえてぱおん",       exEn:"I dropped my wallet… I'm totally devastated",      tags:"流行語,teen" },
+  { word:"無限ループ",  reading:"むげんるーぷ",  meaning:"stuck in an endless loop / can't stop",      exJa:"この曲、無限ループで聴いてる",             exEn:"I've been listening to this song on endless repeat",tags:"slang" },
+  { word:"チー牛",      reading:"ちーぎゅう",    meaning:"nerdy/plain-looking guy (internet stereotype)",exJa:"チー牛っぽい見た目だけど実は陽キャ",    exEn:"He looks nerdy but is actually super outgoing",    tags:"流行語,internet" },
+  { word:"なるはや",    reading:"なるはや",      meaning:"ASAP / as soon as possible",                  exJa:"なるはやで送って",                         exEn:"Send it ASAP",                                     tags:"casual,slang" },
+  { word:"鬼電",        reading:"おにでん",      meaning:"blowing up someone's phone / calling repeatedly",exJa:"彼女から鬼電きてた",                  exEn:"My girlfriend was blowing up my phone",            tags:"slang" },
+  { word:"即レス",      reading:"そくれす",      meaning:"instant reply / responding immediately",       exJa:"あの人いつも即レスだよね",                 exEn:"That person always replies instantly",             tags:"internet,slang" },
+  { word:"既読スルー",  reading:"きどくするー",  meaning:"leaving a message on read",                   exJa:"既読スルーされた…",                        exEn:"They left me on read...",                          tags:"internet,slang" },
+  { word:"未読スルー",  reading:"みどくするー",  meaning:"ignoring a message without even opening it",  exJa:"未読スルーはさすがにひどい",               exEn:"Not even opening the message is really harsh",    tags:"internet,slang" },
+  { word:"秒で",        reading:"びょうで",      meaning:"in seconds / instantly",                       exJa:"秒で食べた",                               exEn:"I ate it in seconds",                              tags:"slang" },
+  { word:"爆速",        reading:"ばくそく",      meaning:"blazing fast / super quick",                  exJa:"爆速で仕上げた",                           exEn:"Finished it at lightning speed",                   tags:"slang" },
+  { word:"神回",        reading:"かみかい",      meaning:"god-tier episode / legendary episode",        exJa:"昨日のドラマ神回だった！",                 exEn:"Yesterday's drama episode was absolutely legendary!",tags:"slang,fandom" },
+  { word:"作画崩壊",    reading:"さくがほうかい",meaning:"animation quality collapse / off-model frames",exJa:"あのシーン作画崩壊してたな",              exEn:"The animation in that scene completely fell apart", tags:"fandom,anime" },
+  { word:"エモ死",      reading:"えもし",        meaning:"dying from emotion / too beautiful to handle",exJa:"この映像エモ死する",                       exEn:"This video is so beautiful I'm dying",             tags:"流行語,slang" },
+  { word:"完走した",    reading:"かんそうした",  meaning:"finished watching / completed a whole series", exJa:"やっと完走した！",                         exEn:"I finally finished the whole series!",             tags:"fandom,slang" },
+  { word:"ガチ詰め",    reading:"がちづめ",      meaning:"cornering / pressing someone hard with questions",exJa:"上司にガチ詰めされた",                exEn:"My boss really cornered me with tough questions",   tags:"slang" },
+  { word:"ガチャ産",    reading:"がちゃさん",    meaning:"born lucky / gifted by chance (life lottery)",exJa:"あいつガチャ産だよな、なんでもできる",    exEn:"That guy just won the genetic lottery",            tags:"流行語,slang" },
+  { word:"沼から抜け出せない", reading:"ぬまからぬけだせない", meaning:"can't escape the obsession",   exJa:"この沼から抜け出せない",                   exEn:"I can't escape this obsession",                    tags:"流行語,fandom" },
+  { word:"ガチ恋営業",  reading:"がちこいえいぎょう", meaning:"making fans genuinely fall in love (idol tactic)",exJa:"ガチ恋営業やばすぎる",          exEn:"That idol's fanservice is dangerously real",       tags:"流行語,fandom" },
+  { word:"爆速で帰宅",  reading:"ばくそくできたく",meaning:"sprinting home / rushing straight home",     exJa:"終わったら爆速で帰宅した",                 exEn:"As soon as it ended I sprinted home",              tags:"slang" },
+  { word:"完全に一致",  reading:"かんぜんにいっち",meaning:"perfectly matches / spot on",               exJa:"このキャラ、私と完全に一致してる",         exEn:"This character matches me perfectly",              tags:"fandom,slang" },
+
+  // ── SNS / Streaming ──
+  { word:"リムる",      reading:"りむる",       meaning:"to unfollow / remove from followers",         exJa:"急にリムられた。",                          exEn:"They suddenly unfollowed me.",                     tags:"internet,slang" },
+  { word:"エゴサ",      reading:"えごさ",       meaning:"ego-searching yourself online",               exJa:"つい自分の名前エゴサしちゃう。",            exEn:"I always end up searching my own name online.",    tags:"internet,slang" },
+  { word:"炎上",        reading:"えんじょう",   meaning:"online firestorm / being cancelled / pile-on", exJa:"あの発言で炎上した。",                      exEn:"That comment set off an online firestorm.",        tags:"internet,slang" },
+  { word:"アンチ",      reading:"あんち",       meaning:"hater / anti-fan",                            exJa:"アンチが湧いてる。",                         exEn:"The haters are swarming.",                         tags:"internet,slang" },
+  { word:"垢消し",      reading:"あかけし",     meaning:"deleting your social media account",          exJa:"炎上したから垢消した。",                     exEn:"I got cancelled so I deleted my account.",         tags:"internet,slang" },
+  { word:"ファボ",      reading:"ふぁぼ",       meaning:"like / fav (old Twitter term for いいね)",    exJa:"ファボだけしてリプ来ない。",                 exEn:"They liked it but never replied.",                 tags:"internet,slang" },
+  { word:"配信",        reading:"はいしん",     meaning:"livestream / streaming content online",       exJa:"今夜10時から配信するよ。",                  exEn:"I'm streaming tonight at 10.",                     tags:"internet,slang" },
+  { word:"切り抜き",    reading:"きりぬき",     meaning:"clip / short highlight taken from a stream",  exJa:"切り抜き動画がバズってた。",                 exEn:"The highlight clip went viral.",                   tags:"internet,slang" },
+  { word:"コラボ",      reading:"こらぼ",       meaning:"collaboration / collab",                      exJa:"人気配信者とコラボした。",                  exEn:"I collabed with a popular streamer.",              tags:"internet,slang" },
+  { word:"フォロバ",    reading:"ふぉろば",     meaning:"follow back (following someone back)",        exJa:"フォロバ100%って書いてある。",               exEn:"It says '100% follow back' in their bio.",         tags:"internet,slang" },
+  { word:"TL",          reading:"てぃーえる",   meaning:"timeline (Twitter/X feed)",                   exJa:"TLがぴえん投稿で溢れてる。",                 exEn:"My timeline is flooded with sad posts.",           tags:"internet,slang" },
+
+  // ── Fashion & Appearance ──
+  { word:"垢抜ける",    reading:"あかぬける",   meaning:"to have a glow-up / to transform your style", exJa:"最近めちゃくちゃ垢抜けたね。",              exEn:"You've had such a glow-up lately.",                tags:"slang" },
+  { word:"ちゃらい",    reading:"ちゃらい",     meaning:"flirty / flashy / seems like a player",       exJa:"あの男ちゃらくない？",                      exEn:"Isn't that guy kind of a player?",                 tags:"slang" },
+  { word:"塩対応",      reading:"しおたいおう", meaning:"cold / dismissive treatment or response",     exJa:"握手会で塩対応された…",                    exEn:"They gave me the cold shoulder at the meet-and-greet.", tags:"slang,fandom" },
+  { word:"神対応",      reading:"かみたいおう", meaning:"godlike / perfect treatment or response",     exJa:"店員さん神対応すぎた！",                    exEn:"The staff gave absolutely perfect service!",       tags:"slang" },
+  { word:"ゆるかわ",    reading:"ゆるかわ",     meaning:"loose-cute / relaxed cute aesthetic",         exJa:"ゆるかわなファッションが好き。",             exEn:"I love that casual-cute fashion style.",           tags:"slang" },
+
+  // ── Romance ──
+  { word:"浮気",        reading:"うわき",       meaning:"cheating in a relationship",                  exJa:"浮気がバレた。",                            exEn:"The cheating got discovered.",                     tags:"slang" },
+  { word:"フラれる",    reading:"ふられる",     meaning:"to be rejected / to be dumped",               exJa:"告ったらフラれた。",                         exEn:"I confessed and got rejected.",                    tags:"slang" },
+  { word:"ガチ惚れ",    reading:"がちぼれ",     meaning:"genuinely / seriously falling for someone",   exJa:"あの子にガチ惚れしてる。",                  exEn:"I'm genuinely head over heels for her.",           tags:"slang" },
+  { word:"すっぽかす",  reading:"すっぽかす",   meaning:"to stand someone up / blow off plans",        exJa:"デートをすっぽかされた。",                  exEn:"I got stood up on our date.",                      tags:"slang" },
+
+  // ── Gaming ──
+  { word:"廃課金",      reading:"はいかきん",   meaning:"whale spending / extreme microtransaction spending", exJa:"廃課金勢は桁が違う。",             exEn:"Heavy spenders are in a completely different league.", tags:"gaming,slang" },
+  { word:"雑魚",        reading:"ざこ",         meaning:"weakling / noob / small fry",                 exJa:"俺より雑魚じゃん。",                        exEn:"You're even weaker than me.",                      tags:"gaming,slang" },
+  { word:"ヌルゲー",    reading:"ぬるげー",     meaning:"too-easy game / pushover game",               exJa:"このゲームヌルゲーすぎる。",                exEn:"This game is way too easy.",                       tags:"gaming,slang" },
+  { word:"ネタバレ",    reading:"ねたばれ",     meaning:"spoiler / plot spoiler",                      exJa:"ネタバレするなよ！",                         exEn:"Don't spoil it!",                                  tags:"fandom,slang" },
+  { word:"積みゲー",    reading:"つみげー",     meaning:"unplayed game backlog",                       exJa:"積みゲーが100本超えた。",                   exEn:"My unplayed game backlog broke 100 titles.",       tags:"gaming,slang" },
+  { word:"ソシャゲ",    reading:"そしゃげ",     meaning:"social / smartphone game / mobile game",      exJa:"ソシャゲに課金しすぎた。",                  exEn:"I spent way too much on mobile games.",            tags:"gaming,slang" },
+
+  // ── Personality ──
+  { word:"人見知り",    reading:"ひとみしり",   meaning:"shy around new people / socially nervous",    exJa:"人見知りだから合コン苦手。",                exEn:"I'm shy around strangers so blind dates are tough.", tags:"casual,slang" },
+  { word:"コミュ障",    reading:"こみゅしょう", meaning:"socially awkward / bad at communicating",     exJa:"コミュ障だから面接がつらい。",               exEn:"I'm socially awkward so job interviews are painful.", tags:"slang" },
+
+  // ── Emotions & Reactions ──
+  { word:"激おこ",      reading:"げきおこ",     meaning:"extremely angry / absolutely furious",        exJa:"激おこぷんぷん丸だよ！",                    exEn:"I am absolutely furious!",                         tags:"slang,teen" },
+  { word:"爆笑",        reading:"ばくしょう",   meaning:"bursting with laughter / cracking up",        exJa:"爆笑しすぎてお腹痛い。",                    exEn:"I laughed so hard my stomach hurts.",              tags:"casual,slang" },
+  { word:"鳥肌",        reading:"とりはだ",     meaning:"goosebumps / chills (from excitement or awe)", exJa:"このライブ、鳥肌が止まらない。",            exEn:"I can't stop getting goosebumps at this concert.", tags:"slang" },
+  { word:"胸アツ",      reading:"むねあつ",     meaning:"heartwarming / emotionally stirring moment",  exJa:"この展開、胸アツすぎる。",                  exEn:"This moment is so emotionally stirring.",          tags:"流行語,slang" },
+  { word:"闇落ち",      reading:"やみおち",     meaning:"going dark / falling to the dark side",       exJa:"試験に落ちて闇落ちした。",                  exEn:"I failed the exam and went to a dark place.",      tags:"slang,fandom" },
+  { word:"爆死",        reading:"ばくし",       meaning:"catastrophic failure / epic fail",             exJa:"このガチャで爆死した。",                    exEn:"I had a catastrophic fail on this gacha pull.",    tags:"gaming,slang" },
+  { word:"ドキドキ",    reading:"どきどき",     meaning:"heart pounding / nervous excitement",         exJa:"発表前でドキドキしてる。",                  exEn:"My heart is pounding before the announcement.",    tags:"casual,slang" },
+  { word:"ゾクゾク",    reading:"ぞくぞく",     meaning:"thrilling chills / spine-tingling excitement", exJa:"このシーン、ゾクゾクする。",                exEn:"This scene gives me spine-tingling chills.",       tags:"casual,slang" },
+  { word:"ヒヤヒヤ",    reading:"ひやひや",     meaning:"on edge / anxious / sweating it out",         exJa:"ヒヤヒヤしながら見てた。",                  exEn:"I was sweating it out the whole time.",            tags:"casual,slang" },
+  { word:"ワクワク",    reading:"わくわく",     meaning:"excited / eagerly looking forward",            exJa:"明日の旅行楽しみでワクワクしてる。",        exEn:"I'm super excited about tomorrow's trip.",         tags:"casual,slang" },
+  { word:"ガクブル",    reading:"がくぶる",     meaning:"trembling with fear or anxiety",               exJa:"結果発表でガクブルだった。",                exEn:"I was trembling when the results were announced.",  tags:"slang" },
+
+  // ── Casual Speech ──
+  { word:"まったり",    reading:"まったり",     meaning:"relaxing / taking it easy / chill time",      exJa:"今日は家でまったりする。",                  exEn:"I'm just going to chill at home today.",           tags:"casual,slang" },
+  { word:"ほぼほぼ",    reading:"ほぼほぼ",     meaning:"basically / almost / pretty much done",        exJa:"ほぼほぼ完成した。",                         exEn:"It's basically done.",                             tags:"casual,slang" },
+  { word:"わりと",      reading:"わりと",       meaning:"fairly / relatively / quite (casual adverb)",  exJa:"わりと本気で言ってるよ。",                  exEn:"I'm being pretty serious about this.",             tags:"casual,slang" },
+  { word:"しょっぱい",  reading:"しょっぱい",   meaning:"salty / weak / disappointing / lame",          exJa:"しょっぱい試合だったな。",                  exEn:"That was a pretty lame match.",                    tags:"slang" },
+  { word:"ぬるい",      reading:"ぬるい",       meaning:"lukewarm / half-hearted / not serious enough", exJa:"練習がぬるすぎる。",                         exEn:"The practice is way too easy-going.",              tags:"slang" },
+  { word:"何気に",      reading:"なにげに",     meaning:"actually / unexpectedly / come to think of it", exJa:"何気に美味しいよ、ここ。",                  exEn:"This place is actually pretty good.",              tags:"casual,slang" },
+  { word:"うっかり",    reading:"うっかり",     meaning:"accidentally / carelessly / oops",             exJa:"うっかりネタバレ踏んだ。",                  exEn:"I accidentally stumbled on a spoiler.",            tags:"casual,slang" },
+  { word:"まさか",      reading:"まさか",       meaning:"no way / I can't believe it / surely not",     exJa:"まさか優勝するとは思わなかった。",           exEn:"I never thought they'd actually win.",             tags:"casual,slang" },
+  { word:"もはや",      reading:"もはや",       meaning:"already / at this point / no longer",          exJa:"もはや笑えない状況になってきた。",           exEn:"It's gotten to a point where I can't even laugh.", tags:"casual,slang" },
+  { word:"ガチで",      reading:"がちで",       meaning:"seriously / genuinely / for real (adverb)",    exJa:"ガチでうまいじゃん。",                       exEn:"This is genuinely delicious.",                     tags:"slang" },
+
+  // ── Work & Study ──
+  { word:"詰める",      reading:"つめる",       meaning:"to corner / pressure someone (work/school)",  exJa:"会議で上司に詰められた。",                  exEn:"My boss cornered me in the meeting.",               tags:"slang,work" },
+  { word:"キャパオーバー",reading:"きゃぱおーばー",meaning:"over capacity / completely overwhelmed",   exJa:"今週キャパオーバーで無理。",                exEn:"This week is way beyond my capacity.",             tags:"slang,work" },
+  { word:"根性",        reading:"こんじょう",   meaning:"guts / perseverance / backbone",               exJa:"根性見せてくれよ！",                         exEn:"Show me what you've got!",                         tags:"casual,slang" },
+  { word:"お気持ち表明", reading:"おきもちひょうめい",meaning:"public feelings rant / venting statement online",exJa:"またお気持ち表明ポスト来た。",      exEn:"Another long feelings rant post appeared.",        tags:"internet,流行語" },
+
+  // ── Fandom ──
+  { word:"覇権",        reading:"はけん",       meaning:"dominant / ruling the season / most popular",  exJa:"今期の覇権アニメはこれだ！",                exEn:"This is the dominant anime of this season!",       tags:"流行語,fandom" },
+  { word:"神曲",        reading:"かみきょく",   meaning:"god-tier song / absolute banger",              exJa:"このED、神曲すぎる。",                       exEn:"This ending theme is an absolute banger.",         tags:"slang,fandom" },
+  { word:"無理",        reading:"むり",         meaning:"I can't / this is too much / I'm dead (hyperbolic)", exJa:"可愛すぎて無理。",                   exEn:"Too cute, I can't handle it.",                     tags:"slang,fandom" },
+  { word:"卒業",        reading:"そつぎょう",   meaning:"graduating from / leaving (a fandom or group)", exJa:"推しグループを卒業することにした。",        exEn:"I decided to graduate from my favorite group.",    tags:"fandom,slang" },
+  { word:"箱推し",      reading:"はこおし",     meaning:"supporting all members of a group equally",    exJa:"どのメンバーも好きだから箱推しです。",      exEn:"I love all the members, so I support the whole group.", tags:"fandom,slang" },
+  { word:"担降り",      reading:"たんおり",     meaning:"dropping your favorite / leaving a fandom",    exJa:"担降りするか迷ってる。",                    exEn:"I'm debating whether to leave the fandom.",        tags:"fandom,slang" },
+  { word:"初見",        reading:"しょけん",     meaning:"first-time viewer / newcomer",                 exJa:"初見ですが応援してます。",                  exEn:"First-time viewer here but I'm rooting for you!",  tags:"internet,fandom" },
+  { word:"古参",        reading:"こさん",       meaning:"OG / veteran fan who's been there from the start", exJa:"古参ぶってるやつが一番うざい。",         exEn:"Nothing's more annoying than an OG fan who acts superior.", tags:"fandom,slang" },
+  { word:"草も生えない", reading:"くさもはえない",meaning:"not even funny / completely dead / nothing",  exJa:"草も生えない出来だった。",                  exEn:"It was so bad not even a laugh could be squeezed out.", tags:"internet,slang" },
+  { word:"やばたにえん", reading:"やばたにえん", meaning:"this is SO bad (intensified やばい, teen slang)", exJa:"や、やばたにえん…",                       exEn:"This is absolutely terrible (exaggerated).",       tags:"流行語,teen" },
+  { word:"〜み",        reading:"み",           meaning:"the feeling/quality of ~ (colloquial suffix)", exJa:"眠みが強い。",                               exEn:"The sleepiness is hitting hard.",                   tags:"slang,grammar" },
+
+  // ── Food & Drink ──
+  { word:"爆盛り",      reading:"ばくもり",     meaning:"huge / overloaded portion of food",            exJa:"爆盛りで頼んだらマジで多かった。",           exEn:"I ordered the big portion and it was genuinely massive.", tags:"slang" },
+  { word:"飲み会",      reading:"のみかい",     meaning:"drinking party / work/social get-together",    exJa:"今夜飲み会あるんだけど行きたくない。",      exEn:"There's a drinking party tonight but I don't want to go.", tags:"casual,slang" },
+  { word:"二日酔い",    reading:"ふつかよい",   meaning:"hangover / suffering the morning after",       exJa:"二日酔いで仕事つらすぎ。",                  exEn:"Having a hangover at work is the worst.",          tags:"casual,slang" },
+  { word:"笑えない",    reading:"わらえない",   meaning:"can't even laugh / too real / tragically relatable", exJa:"これは笑えない状況だよ。",              exEn:"This situation is too real to laugh about.",       tags:"slang" },
+  { word:"どうせ",      reading:"どうせ",       meaning:"anyway / it won't matter / whatever (resigned)", exJa:"どうせ誰もわかってくれない。",               exEn:"No one's going to understand anyway.",             tags:"casual,slang" },
+  { word:"最悪",        reading:"さいあく",     meaning:"the worst / terrible / rock bottom",              exJa:"今日最悪だった。",                          exEn:"Today was the absolute worst.",                    tags:"casual,slang" },
+  { word:"神ってる",    reading:"かみってる",   meaning:"godlike / on fire / playing out of their mind",   exJa:"今日の彼女のプレー、神ってる！",            exEn:"Her playing today is absolutely godlike!",         tags:"流行語,slang" },
+];
+
+// ============================================================
+//  SM-2 Algorithm
+// ============================================================
+function sm2(card, grade) {
+  // grade: 0=Again, 3=Hard, 4=Good, 5=Easy
+  let { interval, easeFactor, repetitions } = card;
+  const today = todayStr();
+
+  if (grade < 3) {
+    repetitions = 0;
+    interval = 1;
+  } else {
+    if (repetitions === 0)      interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else                        interval = Math.round(interval * easeFactor);
+
+    easeFactor = easeFactor + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02);
+    easeFactor = Math.max(1.3, easeFactor);
+    repetitions += 1;
+  }
+
+  const due = addDays(today, interval);
+  return { ...card, interval, easeFactor, repetitions, dueDate: due, lastReviewed: today };
+}
+
+// ============================================================
+//  Storage
+// ============================================================
+const STORAGE_KEY = 'jp-srs-cards';
+const SESSION_KEY = 'jp-srs-session';
+
+function loadCards() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      const savedWords = new Set(saved.map(c => c.word));
+      // Merge any new BUILTIN_CARDS not yet in the saved deck
+      const newCards = BUILTIN_CARDS
+        .filter(c => !savedWords.has(c.word))
+        .map((c, i) => ({
+          id: 'builtin_new_' + Date.now() + '_' + i,
+          word: c.word, reading: c.reading, meaning: c.meaning,
+          exampleJa: c.exJa, exampleEn: c.exEn, tags: c.tags,
+          interval: 0, easeFactor: 2.5, repetitions: 0,
+          dueDate: todayStr(), lastReviewed: null, isNew: true,
+        }));
+      if (newCards.length > 0) {
+        const merged = [...saved, ...newCards];
+        saveCards(merged);
+        return merged;
+      }
+      return saved;
+    }
+  } catch(e) {}
+  return initCards();
+}
+
+function saveCards(cards) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+}
+
+function initCards() {
+  const cards = BUILTIN_CARDS.map((c, i) => ({
+    id: 'builtin_' + i,
+    word: c.word,
+    reading: c.reading,
+    meaning: c.meaning,
+    exampleJa: c.exJa,
+    exampleEn: c.exEn,
+    tags: c.tags,
+    interval: 0,
+    easeFactor: 2.5,
+    repetitions: 0,
+    dueDate: todayStr(),
+    lastReviewed: null,
+    isNew: true,
+  }));
+  saveCards(cards);
+  return cards;
+}
+
+function loadSession() {
+  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{"reviewed":0}'); }
+  catch(e) { return { reviewed: 0 }; }
+}
+function saveSession(s) { sessionStorage.setItem(SESSION_KEY, JSON.stringify(s)); }
+
+// ============================================================
+//  Date helpers
+// ============================================================
+function todayStr() {
+  return new Date().toISOString().split('T')[0];
+}
+function addDays(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+function isDue(card) {
+  return card.dueDate <= todayStr();
+}
+function isNew(card) {
+  return card.repetitions === 0 && card.lastReviewed === null;
+}
+
+// ============================================================
+//  App State
+// ============================================================
+let cards = [];
+let studyQueue = [];
+let currentCard = null;
+let studyTotal = 0;
+let reviewedToday = 0;
+
+function getQueue() {
+  const today = todayStr();
+  // Due (non-new) first, then new cards
+  const due = cards.filter(c => !isNew(c) && c.dueDate <= today);
+  const newCards = cards.filter(c => isNew(c));
+  return [...due, ...newCards];
+}
+
+// ============================================================
+//  Views
+// ============================================================
+function showView(name) {
+  ['home','study','done','browse','stats','dict','quiz'].forEach(v => {
+    document.getElementById('view-' + v).classList.add('hidden');
+  });
+  document.getElementById('view-' + name).classList.remove('hidden');
+  if (name === 'home')   updateHome();
+  if (name === 'browse') renderBrowse();
+  if (name === 'stats')  renderStats();
+  if (name === 'dict')   renderDictionary();
+  // sync bottom nav (study/quiz/done → study tab active)
+  const navMap = { home:'home', study:'study', done:'study', quiz:'quiz', dict:'dict', stats:'stats', browse:'stats' };
+  ['home','study','quiz','dict','stats'].forEach(v => {
+    const btn = document.getElementById('nav-' + v);
+    if (btn) btn.classList.toggle('active', navMap[name] === v);
+  });
+  // scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateHome() {
+  const today = todayStr();
+  const due = cards.filter(c => !isNew(c) && c.dueDate <= today).length;
+  const newCount = cards.filter(c => isNew(c)).length;
+  const session = loadSession();
+
+  document.getElementById('stat-due').textContent = due;
+  document.getElementById('stat-new').textContent = newCount;
+  document.getElementById('stat-total').textContent = cards.length;
+  const reviewedEl = document.getElementById('stat-reviewed');
+  if (reviewedEl) reviewedEl.textContent = `${session.reviewed} reviewed`;
+
+  const total = due + newCount;
+  const studyBtn = document.getElementById('study-btn');
+  if (total === 0) {
+    studyBtn.textContent = 'All done! ✓';
+    studyBtn.disabled = true;
+  } else {
+    studyBtn.textContent = `Study Now (${total})`;
+    studyBtn.disabled = false;
+  }
+
+  const progress = cards.length > 0
+    ? Math.round(session.reviewed / Math.max(session.reviewed + total, 1) * 100) : 0;
+  const progEl = document.getElementById('home-progress');
+  if (progEl) progEl.style.width = progress + '%';
+}
+
+// ============================================================
+//  Study Session
+// ============================================================
+function startStudy() {
+  studyQueue = getQueue();
+  if (studyQueue.length === 0) return;
+  studyTotal = studyQueue.length;
+  showView('study');
+  showNextCard();
+}
+
+function showNextCard() {
+  if (studyQueue.length === 0) {
+    endSession();
+    return;
+  }
+  currentCard = studyQueue.shift();
+
+  // Reset card
+  const wrapper = document.getElementById('flashcard');
+  wrapper.classList.remove('flipped');
+  document.getElementById('rating-area').classList.remove('visible');
+  const hint = document.getElementById('swipe-hint');
+  if (hint) hint.textContent = '👆 Tap to flip';
+
+  // Fill front
+  const tags = (currentCard.tags || 'slang').split(',').join(' · ');
+  document.getElementById('card-tags').textContent = tags;
+  document.getElementById('card-word').textContent = currentCard.word;
+  document.getElementById('card-reading').textContent = currentCard.reading || '';
+
+  // Fill back
+  document.getElementById('card-tags-back').textContent = tags;
+  document.getElementById('card-meaning').textContent = currentCard.meaning;
+  document.getElementById('card-example-ja').textContent = currentCard.exampleJa || '';
+  document.getElementById('card-example-en').textContent = currentCard.exampleEn || '';
+
+  // Progress
+  const done = studyTotal - studyQueue.length - 1;
+  const pct = studyTotal > 0 ? Math.round(done / studyTotal * 100) : 0;
+  document.getElementById('study-progress').style.width = pct + '%';
+  document.getElementById('study-count').textContent = `${done} / ${studyTotal}`;
+}
+
+let cardFlipped = false;
+
+function flipCard() {
+  const wrapper = document.getElementById('flashcard');
+  const ratingArea = document.getElementById('rating-area');
+  if (!wrapper.classList.contains('flipped')) {
+    wrapper.classList.add('flipped');
+    cardFlipped = true;
+    setTimeout(() => ratingArea.classList.add('visible'), 280);
+    const hint = document.getElementById('swipe-hint');
+    if (hint) hint.textContent = '← Again · tap buttons · Good →';
+  }
+}
+
+function rate(grade) {
+  if (!currentCard) return;
+
+  const updated = sm2(currentCard, grade);
+
+  // If grade < 3, put back in queue (at the end) for this session
+  if (grade < 3) {
+    studyQueue.push(updated);
+    studyTotal = Math.max(studyTotal, studyQueue.length + (studyTotal - studyQueue.length));
+  }
+
+  // Record in history
+  recordResult(grade);
+
+  // Save
+  const idx = cards.findIndex(c => c.id === updated.id);
+  if (idx !== -1) cards[idx] = { ...updated, isNew: false };
+  saveCards(cards);
+
+  // Track session reviewed count
+  const session = loadSession();
+  if (grade >= 3) {
+    session.reviewed = (session.reviewed || 0) + 1;
+    saveSession(session);
+    reviewedToday++;
+  }
+
+  showNextCard();
+}
+
+function endSession() {
+  const session = loadSession();
+  document.getElementById('done-sub').textContent =
+    `You reviewed ${session.reviewed} card${session.reviewed !== 1 ? 's' : ''} today!`;
+  showView('done');
+}
+
+// ============================================================
+//  Quiz Mode
+// ============================================================
+let quizQueue = [];
+let quizIndex = 0;
+let quizCorrect = 0;
+let quizCurrentCard = null;
+let quizAnswered = false;
+
+function startQuiz() {
+  const pool = cards.filter(c => c.meaning && c.meaning.trim());
+  if (pool.length < 4) {
+    alert('You need at least 4 cards to play Quiz Mode!');
+    return;
+  }
+  // Shuffle and take up to 20 cards
+  quizQueue = [...pool].sort(() => Math.random() - 0.5).slice(0, 20);
+  quizIndex = 0;
+  quizCorrect = 0;
+  quizAnswered = false;
+  showView('quiz');
+  document.getElementById('quiz-question-area').classList.remove('hidden');
+  document.getElementById('quiz-result-area').classList.add('hidden');
+  document.getElementById('quiz-back-btn').classList.remove('hidden');
+  showQuizQuestion();
+}
+
+function showQuizQuestion() {
+  if (quizIndex >= quizQueue.length) {
+    showQuizResult();
+    return;
+  }
+  quizCurrentCard = quizQueue[quizIndex];
+  quizAnswered = false;
+
+  // Progress
+  const pct = Math.round(quizIndex / quizQueue.length * 100);
+  document.getElementById('quiz-progress').style.width = pct + '%';
+  document.getElementById('quiz-count').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+
+  // Question
+  document.getElementById('quiz-tag').textContent = (quizCurrentCard.tags || 'slang').split(',')[0];
+  document.getElementById('quiz-word').textContent = quizCurrentCard.word;
+  document.getElementById('quiz-reading').textContent = quizCurrentCard.reading || '';
+  document.getElementById('quiz-feedback').textContent = '';
+  document.getElementById('quiz-feedback').className = 'quiz-feedback';
+  document.getElementById('quiz-next-btn').style.display = 'none';
+
+  // Build 4 choices: 1 correct + 3 random wrong
+  const allMeanings = cards.filter(c => c.id !== quizCurrentCard.id && c.meaning).map(c => c.meaning);
+  const shuffledWrong = allMeanings.sort(() => Math.random() - 0.5).slice(0, 3);
+  const choices = [...shuffledWrong, quizCurrentCard.meaning].sort(() => Math.random() - 0.5);
+
+  const choicesEl = document.getElementById('quiz-choices');
+  choicesEl.innerHTML = choices.map((m, i) => `
+    <button class="quiz-choice" onclick="quizAnswer(this, ${m === quizCurrentCard.meaning})">
+      ${escHtml(m)}
+    </button>`).join('');
+}
+
+function quizAnswer(btn, isCorrect) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+
+  const allBtns = document.querySelectorAll('.quiz-choice');
+  allBtns.forEach(b => {
+    b.disabled = true;
+    if (b === btn) b.classList.add(isCorrect ? 'correct' : 'wrong');
+    // highlight correct answer if user was wrong
+    if (!isCorrect && b.textContent.trim() === quizCurrentCard.meaning.trim()) b.classList.add('correct');
+  });
+
+  const feedback = document.getElementById('quiz-feedback');
+  if (isCorrect) {
+    feedback.textContent = '✓ Correct!';
+    feedback.className = 'quiz-feedback ok';
+    quizCorrect++;
+    sm2(quizCurrentCard, 4); // record as good
+  } else {
+    feedback.textContent = `✗ The answer was: ${quizCurrentCard.meaning}`;
+    feedback.className = 'quiz-feedback bad';
+    sm2(quizCurrentCard, 0);
+  }
+  recordResult(isCorrect ? 4 : 0);
+
+  document.getElementById('quiz-next-btn').style.display = 'block';
+}
+
+function quizNext() {
+  quizIndex++;
+  showQuizQuestion();
+}
+
+function showQuizResult() {
+  document.getElementById('quiz-question-area').classList.add('hidden');
+  document.getElementById('quiz-result-area').classList.remove('hidden');
+  document.getElementById('quiz-back-btn').classList.add('hidden');
+
+  const total = quizQueue.length;
+  const pct = Math.round(quizCorrect / total * 100);
+  const sushi = pct >= 80 ? '🍣🍣🍣' : pct >= 50 ? '🍣🍣' : '🍣';
+  document.getElementById('quiz-result-icon').textContent = sushi;
+  document.getElementById('quiz-result-title').textContent = pct >= 80 ? 'Great job!' : pct >= 50 ? 'Not bad!' : 'Keep studying!';
+  document.getElementById('quiz-result-score').textContent = `${quizCorrect} / ${total} correct  (${pct}%)`;
+  document.getElementById('quiz-progress').style.width = '100%';
+
+  // Save to quiz history
+  const QUIZ_KEY = 'jp-srs-quiz-history';
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(QUIZ_KEY) || '[]'); } catch(e) {}
+  hist.unshift({ date: todayStr(), ts: Date.now(), correct: quizCorrect, total, pct });
+  if (hist.length > 50) hist = hist.slice(0, 50); // keep last 50
+  localStorage.setItem(QUIZ_KEY, JSON.stringify(hist));
+}
+
+
+// ============================================================
+//  Browse
+// ============================================================
+let browseFilter = 'all';
+let browseSort   = 'default';
+
+function filterCards(filter, tabEl) {
+  browseFilter = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  tabEl.classList.add('active');
+  renderBrowse();
+}
+
+function setSort(sort, el) {
+  browseSort = sort;
+  document.querySelectorAll('.sort-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderBrowse();
+}
+
+function applySort(arr) {
+  const a = [...arr];
+  const col = new Intl.Collator('ja', { sensitivity: 'base' });
+  switch (browseSort) {
+    case 'kana':
+      // 50音順: sort by reading (ふりがな), fall back to word
+      return a.sort((x, y) => col.compare(x.reading || x.word, y.reading || y.word));
+    case 'reviews':
+      // 解いた回数が多い順
+      return a.sort((x, y) => (y.repetitions || 0) - (x.repetitions || 0));
+    case 'mastered':
+      // 得意順: easeFactor high = easy, then interval long
+      return a.sort((x, y) => {
+        const ef = (y.easeFactor || 2.5) - (x.easeFactor || 2.5);
+        return ef !== 0 ? ef : (y.interval || 0) - (x.interval || 0);
+      });
+    case 'hardest':
+      // 苦手順: easeFactor low = hard (minimum 1.3), prioritise cards answered wrong most
+      return a.sort((x, y) => {
+        const ef = (x.easeFactor || 2.5) - (y.easeFactor || 2.5);
+        return ef !== 0 ? ef : (x.interval || 0) - (y.interval || 0);
+      });
+    default:
+      return a; // keep original order
+  }
+}
+
+function renderBrowse() {
+  const today = todayStr();
+  const query = (document.getElementById('browse-search')?.value || '').toLowerCase().trim();
+  const hasQuery = query.length > 0;
+
+  // Show/hide tabs+sort when searching
+  const tabsRow = document.getElementById('browse-tabs-row');
+  if (tabsRow) tabsRow.style.display = hasQuery ? 'none' : '';
+
+  // Filter deck cards
+  let filtered = cards;
+  if (!hasQuery) {
+    if (browseFilter === 'due') filtered = cards.filter(c => !isNew(c) && c.dueDate <= today);
+    if (browseFilter === 'new') filtered = cards.filter(c => isNew(c));
+  }
+  if (hasQuery) {
+    filtered = cards.filter(c =>
+      c.word.includes(query) ||
+      (c.reading || '').includes(query) ||
+      (c.meaning || '').toLowerCase().includes(query)
+    );
+  }
+  filtered = applySort(filtered);
+
+  document.getElementById('browse-count').textContent = filtered.length;
+
+  const list = document.getElementById('card-list');
+  if (filtered.length === 0 && !hasQuery) {
+    list.innerHTML = '<p class="text-muted" style="padding:20px;text-align:center">No cards found.</p>';
+  } else {
+    list.innerHTML = filtered.map(c => {
+      let badge, badgeClass;
+      if (isNew(c)) { badge = 'New'; badgeClass = 'badge-new'; }
+      else if (c.dueDate <= today) { badge = 'Due'; badgeClass = 'badge-due'; }
+      else { badge = 'in ' + daysBetween(today, c.dueDate) + 'd'; badgeClass = 'badge-ok'; }
+
+      return `
+        <div class="card-item" id="browse-item-${c.id}">
+          <div class="card-item-word">${escHtml(c.word)}</div>
+          <div class="card-item-info">
+            <div class="card-item-meaning">${escHtml(c.meaning)}</div>
+            <div class="card-item-reading">${escHtml(c.reading || '')}</div>
+          </div>
+          <span class="card-item-badge ${badgeClass}">${badge}</span>
+          <div class="card-item-actions">
+            <button class="card-action-btn" onclick="openEditCard('${c.id.replace(/'/g,"\\'")}')">✏️</button>
+            <button class="card-action-btn del" onclick="deleteCard('${c.id.replace(/'/g,"\\'")}')">🗑️</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  // Dictionary suggestions for words NOT in deck
+  const dictResults = document.getElementById('browse-dict-results');
+  if (!dictResults) return;
+
+  if (!hasQuery) { dictResults.innerHTML = ''; return; }
+
+  const inDeckWords = new Set(cards.map(c => c.word));
+  const dictWords = new Set(DICTIONARY_DATA.map(d => d.word));
+  const allDict = [
+    ...DICTIONARY_DATA,
+    ...BUILTIN_CARDS.filter(c => !dictWords.has(c.word)).map(c => ({
+      word: c.word, reading: c.reading, meaning: c.meaning, exJa: c.exJa, tags: c.tags,
+    })),
+  ];
+  const suggestions = allDict.filter(d =>
+    !inDeckWords.has(d.word) && (
+      d.word.includes(query) ||
+      (d.reading || '').includes(query) ||
+      (d.meaning || '').toLowerCase().includes(query)
+    )
+  );
+
+  if (suggestions.length === 0) { dictResults.innerHTML = ''; return; }
+
+  dictResults.innerHTML = `
+    <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin:16px 0 8px">
+      辞書から追加
+    </div>` +
+    suggestions.map(d => `
+      <div class="dict-item">
+        <div class="dict-item-word">${escHtml(d.word)}</div>
+        <div class="dict-item-info">
+          <div class="dict-item-meaning">${escHtml(d.meaning)}</div>
+          <div class="dict-item-reading">${escHtml(d.reading || '')}</div>
+        </div>
+        <button class="dict-add-btn can-add" onclick="addFromDictionary('${d.word.replace(/'/g,"\\'")}');renderBrowse()">＋ Add</button>
+      </div>`
+    ).join('');
+}
+
+function daysBetween(a, b) {
+  return Math.round((new Date(b) - new Date(a)) / 86400000);
+}
+
+// ============================================================
+//  Edit & Delete Cards
+// ============================================================
+function openEditCard(id) {
+  const c = cards.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('edit-card-id').value = id;
+  document.getElementById('ef-word').value    = c.word    || '';
+  document.getElementById('ef-reading').value = c.reading || '';
+  document.getElementById('ef-meaning').value = c.meaning || '';
+  document.getElementById('ef-ex-ja').value   = c.exampleJa || '';
+  document.getElementById('ef-ex-en').value   = c.exampleEn || '';
+  document.getElementById('ef-tags').value    = c.tags    || '';
+  document.getElementById('edit-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeEditCard() {
+  document.getElementById('edit-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function handleEditModalClick(e) {
+  if (e.target === document.getElementById('edit-modal')) closeEditCard();
+}
+
+function saveEditCard() {
+  const id      = document.getElementById('edit-card-id').value;
+  const word    = document.getElementById('ef-word').value.trim();
+  const meaning = document.getElementById('ef-meaning').value.trim();
+  if (!word || !meaning) return;
+
+  const idx = cards.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  cards[idx] = {
+    ...cards[idx],
+    word,
+    reading:   document.getElementById('ef-reading').value.trim(),
+    meaning,
+    exampleJa: document.getElementById('ef-ex-ja').value.trim(),
+    exampleEn: document.getElementById('ef-ex-en').value.trim(),
+    tags:      document.getElementById('ef-tags').value.trim() || 'custom',
+  };
+  saveCards(cards);
+  closeEditCard();
+  renderBrowse();
+}
+
+function deleteCard(id) {
+  const c = cards.find(x => x.id === id);
+  if (!c) return;
+  if (!confirm(`Delete "${c.word}"?`)) return;
+  cards = cards.filter(x => x.id !== id);
+  saveCards(cards);
+  updateHome();
+  renderBrowse();
+}
+
+// ============================================================
+//  Import
+// ============================================================
+
+// ============================================================
+//  Dictionary Data  (extra words users can add to their deck)
+// ============================================================
+const DICTIONARY_DATA = [
+  // ── Intensifiers & Fillers ──
+  { word:"超",         reading:"ちょう",      meaning:"super / ultra (intensifier prefix)",          exJa:"超眠い。",                               exEn:"I'm super sleepy.",                           tags:"casual" },
+  { word:"逆に",       reading:"ぎゃくに",    meaning:"actually / on the contrary (filler word)",    exJa:"逆に、それが良かったりして。",             exEn:"Actually, that might be a good thing.",       tags:"casual" },
+  { word:"余裕",       reading:"よゆう",      meaning:"easy / no problem / plenty of room",          exJa:"余裕でしょ。",                             exEn:"That's easy, no problem.",                    tags:"casual" },
+  { word:"しゃーない",  reading:"しゃーない",  meaning:"can't be helped / whatever (Kansai)",         exJa:"しゃーない、次頑張ろう。",                 exEn:"Can't be helped, let's try again next time.", tags:"casual,kansai" },
+  { word:"まじかよ",   reading:"まじかよ",    meaning:"seriously? / no way / come on",               exJa:"また遅刻？まじかよ。",                     exEn:"You're late again? Seriously?",               tags:"slang" },
+
+  // ── Personality & Character ──
+  { word:"天然",       reading:"てんねん",    meaning:"naturally airheaded / unintentionally funny",  exJa:"あの子、天然すぎて笑える。",               exEn:"She's so naturally ditzy it's hilarious.",    tags:"slang" },
+  { word:"ちゃっかり",  reading:"ちゃっかり",  meaning:"slyly taking advantage / sneakily clever",    exJa:"ちゃっかり割引使ってた。",                 exEn:"They sneakily used the discount.",            tags:"slang" },
+  { word:"根暗",       reading:"ねくら",      meaning:"gloomy / dark inner personality",             exJa:"見た目は明るいけど根暗なんだよね。",       exEn:"Looks cheerful but is actually gloomy inside.",tags:"slang" },
+  { word:"八方美人",   reading:"はっぽうびじん",meaning:"people pleaser / tries to please everyone", exJa:"あいつ八方美人だから信用できない。",       exEn:"He's such a people pleaser, can't trust him.",tags:"slang" },
+  { word:"逆ギレ",     reading:"ぎゃくギレ",  meaning:"getting angry at the person who criticized you",exJa:"注意したら逆ギレされた。",               exEn:"I pointed it out and they turned it back on me.",tags:"slang" },
+  { word:"ツンデレ",   reading:"つんでれ",    meaning:"cold on the outside, warm inside",            exJa:"ツンデレキャラが好き。",                   exEn:"I love tsundere characters.",                 tags:"anime,slang" },
+  { word:"ヤンデレ",   reading:"やんでれ",    meaning:"obsessively/unhealthily in love",             exJa:"ヤンデレは怖い。",                         exEn:"Yandere characters are scary.",               tags:"anime,slang" },
+  { word:"ぼっちキャラ",reading:"ぼっちきゃら",meaning:"the lone wolf character type",               exJa:"俺、ぼっちキャラだから。",                 exEn:"I'm the lone wolf of the group.",             tags:"slang,anime" },
+
+  // ── Actions & Situations ──
+  { word:"ドタキャン",  reading:"どたきゃん",  meaning:"last-minute cancellation",                    exJa:"またドタキャンされた。",                   exEn:"Got cancelled on at the last minute again.",  tags:"slang" },
+  { word:"やらかす",   reading:"やらかす",    meaning:"to mess up badly / to do something regrettable",exJa:"また大事な場面でやらかした。",           exEn:"I screwed up at a crucial moment again.",     tags:"slang" },
+  { word:"ぐだぐだ",   reading:"ぐだぐだ",    meaning:"dragging on / sloppy / going in circles",     exJa:"会議ぐだぐだすぎた。",                     exEn:"The meeting dragged on forever.",             tags:"slang" },
+  { word:"バグる",     reading:"ばぐる",      meaning:"to glitch / to act weird / to break down",    exJa:"頭バグってる。",                           exEn:"My brain is glitching out.",                  tags:"slang,gaming" },
+  { word:"空回り",     reading:"からまわり",  meaning:"spinning wheels / effort with no result",      exJa:"頑張ってるけど空回りしてる感じ。",         exEn:"I'm trying hard but it feels like spinning my wheels.",tags:"slang" },
+  { word:"盛り上がる", reading:"もりあがる",  meaning:"to get hyped / to liven up / to peak",        exJa:"パーティーめっちゃ盛り上がった！",         exEn:"The party got super hype!",                   tags:"slang" },
+  { word:"ほっとく",   reading:"ほっとく",    meaning:"to leave alone / to ignore on purpose",       exJa:"ほっといてよ。",                           exEn:"Just leave me alone.",                        tags:"casual" },
+  { word:"いじる",     reading:"いじる",      meaning:"to tease / to poke fun at / to mess with",   exJa:"そんないじらないでよ。",                   exEn:"Stop poking fun at me like that.",            tags:"slang" },
+  { word:"かます",     reading:"かます",      meaning:"to pull off something bold / to say something outrageous",exJa:"急にボケかましてきた。",      exEn:"They suddenly hit us with a wild joke.",       tags:"slang,kansai" },
+  { word:"フリーズ",   reading:"ふりーず",    meaning:"to freeze up / to blank out",                 exJa:"急に話しかけられてフリーズした。",         exEn:"They spoke to me suddenly and I froze up.",   tags:"slang" },
+
+  // ── Romance & Relationships ──
+  { word:"片思い",     reading:"かたおもい",  meaning:"one-sided love / unrequited love",            exJa:"ずっと片思いしてた。",                     exEn:"I had feelings for them for so long.",        tags:"slang" },
+  { word:"両思い",     reading:"りょうおもい", meaning:"mutual love / feelings are reciprocated",    exJa:"両思いだったことが分かった！",             exEn:"I found out the feelings were mutual!",       tags:"slang" },
+  { word:"脈あり",     reading:"みゃくあり",  meaning:"showing romantic interest / has a chance",    exJa:"あれ、これって脈ありじゃない？",           exEn:"Wait, isn't that a sign of interest?",        tags:"slang" },
+  { word:"脈なし",     reading:"みゃくなし",  meaning:"no romantic interest / no chance",            exJa:"完全に脈なしだった…",                     exEn:"It was completely one-sided…",                tags:"slang" },
+  { word:"匂わせ",     reading:"においわせ",  meaning:"dropping hints about a relationship on SNS",  exJa:"あの二人の匂わせがひどい。",               exEn:"Those two keep hinting at their relationship.",tags:"流行語,internet" },
+  { word:"焦らす",     reading:"あせらす",    meaning:"to tease / to keep someone waiting intentionally",exJa:"焦らすのやめて。",                    exEn:"Stop keeping me waiting on purpose.",         tags:"slang" },
+  { word:"デレる",     reading:"でれる",      meaning:"to open up / to show one's soft side",        exJa:"ようやくデレてきた。",                     exEn:"They finally started to open up.",            tags:"anime,slang" },
+
+  // ── Kansai dialect ──
+  { word:"おもろい",   reading:"おもろい",    meaning:"funny / interesting (Kansai)",                exJa:"それおもろすぎる！",                       exEn:"That's hilarious!",                           tags:"kansai" },
+  { word:"ほんまに",   reading:"ほんまに",    meaning:"really / truly (Kansai form of 本当に)",      exJa:"ほんまに疲れた。",                         exEn:"I'm really exhausted.",                       tags:"kansai" },
+  { word:"あかん",     reading:"あかん",      meaning:"no good / not okay / won't work (Kansai)",    exJa:"これあかんわ。",                           exEn:"This is no good.",                            tags:"kansai" },
+  { word:"なんでやねん",reading:"なんでやねん",meaning:"why?! / come on! (Kansai comedy comeback)",  exJa:"なんでやねん！",                           exEn:"What the heck?! / Come on!",                  tags:"kansai" },
+  { word:"知らんけど",  reading:"しらんけど",  meaning:"I don't know though (Kansai disclaimer)",    exJa:"うまいらしいよ、知らんけど。",             exEn:"It's supposed to be good, I don't know though.",tags:"kansai" },
+
+  // ── Growth & Improvement ──
+  { word:"覚醒",       reading:"かくせい",    meaning:"awakening / dramatically leveling up",        exJa:"最近覚醒したんじゃない？",                 exEn:"Have you had a recent awakening?",            tags:"流行語,slang" },
+  { word:"化ける",     reading:"ばける",      meaning:"to transform / to become unrecognizable (for the better)",exJa:"あいつ急に化けたよな。",        exEn:"He transformed so suddenly.",                 tags:"slang" },
+  { word:"爆上がり",   reading:"ばくあがり",  meaning:"skyrocketing / massive improvement",          exJa:"株価爆上がりしてる。",                     exEn:"The stock price is skyrocketing.",            tags:"流行語,slang" },
+  { word:"全振り",     reading:"ぜんふり",    meaning:"all-in / putting everything into one thing",  exJa:"筋トレに全振りしてる。",                   exEn:"I'm putting everything into gym training.",   tags:"slang,gaming" },
+  { word:"伸びしろ",   reading:"のびしろ",    meaning:"room to grow / potential",                    exJa:"伸びしろしかない。",                       exEn:"There's nothing but potential here.",         tags:"slang" },
+
+  // ── Anime & Pop culture ──
+  { word:"主人公補正",  reading:"しゅじんこうほせい",meaning:"plot armor / protagonist luck",         exJa:"主人公補正すごすぎる。",                   exEn:"That's some serious plot armor.",             tags:"anime,slang" },
+  { word:"最終回",     reading:"さいしゅうかい",meaning:"final episode / series finale",             exJa:"最終回で泣いた。",                         exEn:"I cried at the final episode.",               tags:"anime,fandom" },
+  { word:"続編",       reading:"ぞくへん",    meaning:"sequel / continuation",                       exJa:"続編出ないかな。",                         exEn:"I hope there's a sequel.",                    tags:"anime,fandom" },
+  { word:"伏線回収",   reading:"ふくせんかいしゅう",meaning:"payoff / foreshadowing callback",       exJa:"伏線回収が完璧だった。",                   exEn:"The payoff for that foreshadowing was perfect.",tags:"anime,fandom" },
+  { word:"神ゲー",     reading:"かみげー",    meaning:"god-tier game / an amazing game",             exJa:"このゲーム神ゲーだわ。",                   exEn:"This game is absolutely god-tier.",           tags:"gaming,slang" },
+  { word:"クソゲー",   reading:"くそげー",    meaning:"terrible game / garbage game",                exJa:"クソゲーだったけど笑えた。",               exEn:"It was a terrible game but I laughed.",       tags:"gaming,slang" },
+  { word:"廃人",       reading:"はいじん",    meaning:"addicted shell of a person / hardcore gamer", exJa:"このゲームで廃人になりそう。",             exEn:"This game is turning me into a shell of a person.",tags:"gaming,slang" },
+  { word:"リセマラ",   reading:"りせまら",    meaning:"rerolling (resetting app to re-do gacha)",    exJa:"リセマラ100回やった。",                    exEn:"I rerolled 100 times.",                       tags:"gaming,流行語" },
+
+  // ── Work & Study ──
+  { word:"詰め込む",   reading:"つめこむ",    meaning:"to cram / to pack in",                       exJa:"一夜漬けで詰め込んだ。",                   exEn:"I crammed everything in one night.",          tags:"casual" },
+  { word:"サボる",     reading:"さぼる",      meaning:"to slack off / to skip (from French sabotage)",exJa:"授業サボった。",                         exEn:"I skipped class.",                            tags:"casual" },
+  { word:"追い込む",   reading:"おいこむ",    meaning:"to push to the limit / to corner",            exJa:"締め切り前に自分を追い込む。",             exEn:"I push myself to the limit before deadlines.",tags:"slang" },
+  { word:"スランプ",   reading:"すらんぷ",    meaning:"in a slump / creative block",                 exJa:"最近スランプで何も書けない。",             exEn:"I've been in a slump and can't write anything.",tags:"slang" },
+  { word:"意識高い系",  reading:"いしきたかいけい",meaning:"try-hard / self-improvement obsessed person",exJa:"意識高い系すぎて引く。",                exEn:"They're so try-hard it's off-putting.",       tags:"slang,流行語" },
+];
+
+// ============================================================
+//  Dictionary Logic
+// ============================================================
+function renderDictionary() {
+  const query = (document.getElementById('dict-search')?.value || '').toLowerCase();
+  const inDeck = new Set(cards.map(c => c.word));
+
+  // Combine BUILTIN_CARDS + DICTIONARY_DATA, deduped by word
+  const dictWords = new Set(DICTIONARY_DATA.map(d => d.word));
+  const combined = [
+    ...DICTIONARY_DATA,
+    ...BUILTIN_CARDS.filter(c => !dictWords.has(c.word)).map(c => ({
+      word: c.word, reading: c.reading, meaning: c.meaning,
+      exJa: c.exJa, exEn: c.exEn, tags: c.tags,
+    })),
+  ];
+
+  // Exclude words already in deck
+  let filtered = combined.filter(d =>
+    !inDeck.has(d.word) && (
+      !query ||
+      d.word.includes(query) ||
+      d.reading.includes(query) ||
+      d.meaning.toLowerCase().includes(query) ||
+      (d.exJa && d.exJa.includes(query))
+    )
+  );
+
+  document.getElementById('dict-count').textContent =
+    `${filtered.length}件見つかりました`;
+
+  const list = document.getElementById('dict-list');
+  if (filtered.length === 0) {
+    list.innerHTML = '<p class="text-muted" style="padding:20px;text-align:center">単語が見つかりません。</p>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(d => `
+      <div class="dict-item">
+        <div class="dict-item-word">${d.word}</div>
+        <div class="dict-item-info">
+          <div class="dict-item-meaning">${d.meaning}</div>
+          <div class="dict-item-reading">${d.reading}</div>
+          <div class="dict-item-tag">${d.tags.split(',').join(' · ')}</div>
+        </div>
+        <button class="dict-add-btn can-add" onclick="addFromDictionary('${d.word.replace(/'/g,"\\'")}')">＋ Add</button>
+      </div>`
+  ).join('');
+}
+
+function addFromDictionary(word) {
+  const d = DICTIONARY_DATA.find(x => x.word === word) || BUILTIN_CARDS.find(x => x.word === word);
+  if (!d || cards.find(c => c.word === word)) return;
+
+  cards.push({
+    id: 'dict_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+    word: d.word, reading: d.reading, meaning: d.meaning,
+    exampleJa: d.exJa, exampleEn: d.exEn, tags: d.tags,
+    interval: 0, easeFactor: 2.5, repetitions: 0,
+    dueDate: todayStr(), lastReviewed: null, isNew: true,
+  });
+  saveCards(cards);
+  updateHome();
+  renderDictionary(); // refresh button states
+}
+
+// ============================================================
+//  Dictionary Tab Switching
+// ============================================================
+function switchDictTab(tab, el) {
+  ['curated','online','create'].forEach(t => {
+    document.getElementById('dict-panel-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('dict-tab-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'online') setTimeout(() => document.getElementById('jisho-input')?.focus(), 50);
+  if (tab === 'create') setTimeout(() => document.getElementById('cf-word')?.focus(), 50);
+}
+
+// ============================================================
+//  Create Custom Card
+// ============================================================
+// ============================================================
+//  Create Card — auto-fill via Jisho
+// ============================================================
+let _autoFillTimer = null;
+function scheduleAutoFill() {
+  clearTimeout(_autoFillTimer);
+  _autoFillTimer = setTimeout(autoFillCard, 600);
+}
+
+async function autoFillCard() {
+  const word = (document.getElementById('cf-word')?.value || '').trim();
+  const status = document.getElementById('cf-lookup-status');
+  if (!word) { if (status) status.textContent = ''; return; }
+
+  if (status) status.textContent = '🔍 Looking up…';
+  try {
+    const res = await fetch('/api/jisho?keyword=' + encodeURIComponent(word));
+    if (!res.ok) throw new Error();
+    const json = await res.json();
+    const entry = (json.data || [])[0];
+    if (!entry) { if (status) status.textContent = '⚠ Not found on Jisho'; return; }
+
+    const japanese = entry.japanese || [];
+    const reading  = japanese[0]?.reading || '';
+    const senses   = entry.senses || [];
+
+    // Sort: slang/colloquial senses first, then others
+    const sorted = [
+      ...senses.filter(s => (s.tags || []).some(t => /slang|colloquial/i.test(t))),
+      ...senses.filter(s => !(s.tags || []).some(t => /slang|colloquial/i.test(t))),
+    ];
+
+    // Build meaning: up to 3 senses, each up to 3 definitions
+    const meaning = sorted.slice(0, 3)
+      .map(s => (s.english_definitions || []).slice(0, 3).join(' / '))
+      .filter(Boolean)
+      .join('; ');
+
+    // Tags: slang if any sense is tagged slang, plus JLPT
+    const isSlang = senses.some(s => (s.tags || []).some(t => /slang/i.test(t)));
+    const jlpt    = (entry.jlpt || [])[0] || '';
+    const tags    = [isSlang ? 'slang' : 'casual', jlpt].filter(Boolean).join(',');
+
+    const readingEl = document.getElementById('cf-reading');
+    const meaningEl = document.getElementById('cf-meaning');
+    const tagsEl    = document.getElementById('cf-tags');
+
+    // Always overwrite so switching words updates all fields
+    if (readingEl) readingEl.value = (reading && reading !== word) ? reading : '';
+    if (meaningEl) meaningEl.value = meaning;
+    if (tagsEl)    tagsEl.value    = tags;
+
+    if (status) status.textContent = '✓ Auto-filled from Jisho';
+    setTimeout(() => { if (status) status.textContent = ''; }, 2500);
+  } catch {
+    if (status) status.textContent = '⚠ Could not reach Jisho';
+  }
+}
+
+function saveCustomCard() {
+  const word    = (document.getElementById('cf-word')?.value    || '').trim();
+  const reading = (document.getElementById('cf-reading')?.value || '').trim();
+  const meaning = (document.getElementById('cf-meaning')?.value || '').trim();
+  const exJa    = (document.getElementById('cf-ex-ja')?.value   || '').trim();
+  const exEn    = (document.getElementById('cf-ex-en')?.value   || '').trim();
+  const tags    = (document.getElementById('cf-tags')?.value    || '').trim();
+
+  if (!word)    { flashField('cf-word',    'Word is required');    return; }
+  if (!meaning) { flashField('cf-meaning', 'Meaning is required'); return; }
+
+  if (cards.find(c => c.word === word)) {
+    showCreateMsg('⚠️ "' + word + '" is already in your deck.', false);
+    return;
+  }
+
+  cards.push({
+    id: 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+    word, reading: reading || word,
+    meaning, exampleJa: exJa, exampleEn: exEn,
+    tags: tags || 'custom',
+    interval: 0, easeFactor: 2.5, repetitions: 0,
+    dueDate: todayStr(), lastReviewed: null, isNew: true,
+  });
+  saveCards(cards);
+  updateHome();
+  clearCreateForm();
+  showCreateMsg('✅ "' + word + '" added to your deck!', true);
+}
+
+function flashField(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.borderColor = 'var(--red)';
+  el.focus();
+  el.placeholder = msg;
+  setTimeout(() => { el.style.borderColor = ''; el.placeholder = id === 'cf-word' ? '例: ぴえん' : '例: 悲しい・泣きそう'; }, 2000);
+}
+
+function clearCreateForm() {
+  ['cf-word','cf-reading','cf-meaning','cf-ex-ja','cf-ex-en','cf-tags'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function showCreateMsg(msg, success) {
+  const el = document.getElementById('create-success');
+  if (!el) return;
+  el.className = success ? 'form-success' : 'form-success' + ' ' + 'cors-fallback';
+  el.style.background  = success ? 'var(--green-light)' : 'var(--orange-light)';
+  el.style.border      = success ? '2px solid var(--green)' : '2px solid var(--orange)';
+  el.style.color       = success ? 'var(--green)' : 'var(--orange)';
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+// ============================================================
+//  Jisho API Online Search
+// ============================================================
+async function doJishoSearch() {
+  const input = document.getElementById('jisho-input');
+  const query = (input?.value || '').trim();
+  const resultsEl = document.getElementById('jisho-results');
+  if (!query) return;
+
+  resultsEl.innerHTML = '<div class="jisho-loading">🔍 Searching…</div>';
+
+  try {
+    const url = '/api/jisho?keyword=' + encodeURIComponent(query);
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    renderJishoResults(json.data || [], query);
+  } catch(e) {
+    // CORS or network error (e.g. opened from file://)
+    const q = encodeURIComponent(query);
+    resultsEl.innerHTML = `
+      <div class="cors-fallback">
+        <div style="font-size:28px;margin-bottom:8px;">🌐</div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:6px;">Could not reach Jisho directly</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:14px;">
+          This usually happens when the app is opened as a local file.<br>
+          Tap the link below to search in your browser:
+        </div>
+        <a class="btn btn-primary" href="https://jisho.org/search/${q}" target="_blank"
+           style="display:inline-block;text-decoration:none;">
+          🔍 Search "${query}" on Jisho.org ↗
+        </a>
+      </div>`;
+  }
+}
+
+function renderJishoResults(data, query) {
+  const resultsEl = document.getElementById('jisho-results');
+  if (!data.length) {
+    resultsEl.innerHTML = `
+      <div class="jisho-empty">
+        <div class="jisho-empty-icon">🈚</div>
+        <div>No results for <strong>${escHtml(query)}</strong></div>
+        <a class="jisho-link" href="https://jisho.org/search/${encodeURIComponent(query)}" target="_blank"
+           style="display:inline-block;margin-top:8px;">Try on Jisho.org ↗</a>
+      </div>`;
+    return;
+  }
+
+  const inDeck = new Set(cards.map(c => c.word));
+
+  resultsEl.innerHTML = '<div class="jisho-results">' + data.slice(0, 10).map((entry, i) => {
+    const slug      = entry.slug || '';
+    const japanese  = entry.japanese || [];
+    const word      = japanese[0]?.word  || japanese[0]?.reading || slug;
+    const reading   = japanese[0]?.reading || '';
+    const senses    = entry.senses || [];
+    const isCommon  = entry.is_common;
+    const jlpt      = (entry.jlpt || [])[0] || '';
+
+    const badges = [
+      isCommon ? '<span class="jisho-badge badge-common">common</span>' : '',
+      jlpt     ? `<span class="jisho-badge badge-jlpt">${jlpt.toUpperCase()}</span>` : '',
+    ].filter(Boolean).join('');
+
+    const sensesHtml = senses.slice(0, 3).map(s => {
+      const pos   = (s.parts_of_speech || []).join(', ');
+      const defs  = (s.english_definitions || []).slice(0, 3).join('; ');
+      return `<div class="jisho-sense">
+        ${pos ? `<div class="sense-pos">${escHtml(pos)}</div>` : ''}
+        <div class="sense-def">${escHtml(defs)}</div>
+      </div>`;
+    }).join('');
+
+    const alreadyAdded = inDeck.has(word);
+    const addBtn = alreadyAdded
+      ? `<button class="btn btn-sm" disabled style="opacity:0.5;cursor:default;">✓ In Deck</button>`
+      : `<button class="btn btn-primary btn-sm" onclick="addFromJisho(${i})">+ Add to Deck</button>`;
+
+    return `<div class="jisho-item" id="jisho-item-${i}" data-jisho-idx="${i}">
+      <div class="jisho-item-header">
+        <div>
+          <div class="jisho-word">${escHtml(word)}</div>
+          ${reading && reading !== word ? `<div class="jisho-reading">${escHtml(reading)}</div>` : ''}
+        </div>
+        <div class="jisho-badges">${badges}</div>
+      </div>
+      <div class="jisho-senses">${sensesHtml}</div>
+      <div class="jisho-item-footer">
+        <a class="jisho-link" href="https://jisho.org/word/${encodeURIComponent(slug)}" target="_blank">View on Jisho ↗</a>
+        ${addBtn}
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+
+  // Store results so addFromJisho can access them
+  window._jishoData = data;
+}
+
+function addFromJisho(idx) {
+  const data  = window._jishoData;
+  if (!data || !data[idx]) return;
+  const entry    = data[idx];
+  const japanese = entry.japanese || [];
+  const word     = japanese[0]?.word || japanese[0]?.reading || entry.slug;
+  const reading  = japanese[0]?.reading || word;
+  const senses   = entry.senses || [];
+  const defs     = senses.slice(0, 2).map(s => (s.english_definitions || []).slice(0,3).join(', ')).join(' / ');
+  const pos      = (senses[0]?.parts_of_speech || []).join(', ');
+  const jlpt     = (entry.jlpt || [])[0] || '';
+  const tags     = ['jisho', jlpt, pos].filter(Boolean).join(',');
+
+  if (cards.find(c => c.word === word)) {
+    // Already in deck — refresh button states
+    renderJishoResults(window._jishoData, document.getElementById('jisho-input')?.value || '');
+    return;
+  }
+
+  cards.push({
+    id: 'jisho_' + Date.now() + '_' + Math.random().toString(36).slice(2),
+    word, reading,
+    meaning: defs || '(see Jisho)',
+    exampleJa: '', exampleEn: '',
+    tags,
+    interval: 0, easeFactor: 2.5, repetitions: 0,
+    dueDate: todayStr(), lastReviewed: null, isNew: true,
+  });
+  saveCards(cards);
+  updateHome();
+
+  // Update just the button for the added item
+  const itemEl = document.getElementById('jisho-item-' + idx);
+  if (itemEl) {
+    const footer = itemEl.querySelector('.jisho-item-footer');
+    if (footer) {
+      const btn = footer.querySelector('button');
+      if (btn) { btn.textContent = '✓ In Deck'; btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'default'; }
+    }
+  }
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ============================================================
+//  History / Stats Storage
+// ============================================================
+const HISTORY_KEY = 'jp-srs-history';
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || '{}'); }
+  catch(e) { return {}; }
+}
+function saveHistory(h) { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); }
+
+function recordResult(grade) {
+  const today = todayStr();
+  const h = loadHistory();
+  if (!h[today]) h[today] = { reviewed: 0, correct: 0, again: 0 };
+  h[today].reviewed++;
+  if (grade >= 3) h[today].correct++;
+  else            h[today].again++;
+  saveHistory(h);
+}
+
+// ============================================================
+//  Stats View
+// ============================================================
+let currentPeriod = 'today';
+
+function switchPeriod(period, el) {
+  currentPeriod = period;
+  document.querySelectorAll('.period-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderStats();
+}
+
+function calcStreak() {
+  const h = loadHistory();
+  let streak = 0;
+  let d = new Date();
+  // if today has no entry yet, start checking from yesterday
+  if (!h[todayStr()]) d.setDate(d.getDate() - 1);
+  while (true) {
+    const s = d.toISOString().split('T')[0];
+    if (h[s] && h[s].reviewed > 0) { streak++; d.setDate(d.getDate() - 1); }
+    else break;
+  }
+  return streak;
+}
+
+function getDatesInRange(days) {
+  const dates = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    dates.push(d.toISOString().split('T')[0]);
+  }
+  return dates;
+}
+
+function renderStats() {
+  const h = loadHistory();
+  const today = todayStr();
+
+  // Determine date range
+  let dates, chartLabel;
+  if (currentPeriod === 'today') {
+    dates = [today];
+    chartLabel = "Cards reviewed today";
+  } else if (currentPeriod === 'week') {
+    dates = getDatesInRange(7);
+    chartLabel = 'Cards per day (past 7 days)';
+  } else {
+    dates = getDatesInRange(30);
+    chartLabel = 'Cards per day (past 30 days)';
+  }
+
+  // Aggregate
+  let totalReviewed = 0, totalCorrect = 0;
+  dates.forEach(d => {
+    if (h[d]) { totalReviewed += h[d].reviewed; totalCorrect += h[d].correct; }
+  });
+
+  const accuracy = totalReviewed > 0
+    ? Math.round(totalCorrect / totalReviewed * 100) + '%' : '—';
+
+  document.getElementById('s-reviewed').textContent = totalReviewed;
+  document.getElementById('s-accuracy').textContent = accuracy;
+  document.getElementById('s-streak').textContent   = calcStreak();
+  document.getElementById('chart-title').textContent = chartLabel;
+
+  // Empty state
+  const isEmpty = totalReviewed === 0;
+  document.getElementById('stats-empty').classList.toggle('hidden', !isEmpty);
+
+  // Bar chart: reviewed
+  const maxReviewed = Math.max(1, ...dates.map(d => h[d]?.reviewed || 0));
+  const barChart = document.getElementById('bar-chart');
+
+  // For month view, group by week for readability
+  if (currentPeriod === 'month') {
+    // Group into 4-5 weeks
+    const weeks = [];
+    for (let i = 0; i < dates.length; i += 7) {
+      const chunk = dates.slice(i, i + 7);
+      const label = 'W' + (Math.floor(i / 7) + 1);
+      const rev = chunk.reduce((s, d) => s + (h[d]?.reviewed || 0), 0);
+      const cor = chunk.reduce((s, d) => s + (h[d]?.correct  || 0), 0);
+      weeks.push({ label, reviewed: rev, correct: cor });
+    }
+    const maxW = Math.max(1, ...weeks.map(w => w.reviewed));
+    barChart.innerHTML = weeks.map(w => buildBar(w.label, w.reviewed, maxW)).join('');
+    document.getElementById('acc-chart').innerHTML = weeks.map(w => {
+      const pct = w.reviewed > 0 ? Math.round(w.correct / w.reviewed * 100) : 0;
+      return buildBar(w.label, pct, 100, true, '%');
+    }).join('');
+  } else {
+    // Day labels
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    barChart.innerHTML = dates.map(d => {
+      const label = currentPeriod === 'today' ? 'Today'
+        : dayNames[new Date(d + 'T00:00:00').getDay()];
+      return buildBar(label, h[d]?.reviewed || 0, maxReviewed);
+    }).join('');
+
+    const accChart = document.getElementById('acc-chart');
+    accChart.innerHTML = dates.map(d => {
+      const label = currentPeriod === 'today' ? 'Today'
+        : dayNames[new Date(d + 'T00:00:00').getDay()];
+      const rev = h[d]?.reviewed || 0;
+      const cor = h[d]?.correct  || 0;
+      const pct = rev > 0 ? Math.round(cor / rev * 100) : 0;
+      return buildBar(label, pct, 100, true, '%');
+    }).join('');
+  }
+
+  renderQuizHistory();
+}
+
+function renderQuizHistory() {
+  const QUIZ_KEY = 'jp-srs-quiz-history';
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(QUIZ_KEY) || '[]'); } catch(e) {}
+
+  const el = document.getElementById('quiz-history-list');
+  if (!el) return;
+
+  if (hist.length === 0) {
+    el.innerHTML = '<div class="quiz-hist-empty">No quiz sessions yet. Try Quiz Mode!</div>';
+    return;
+  }
+
+  el.innerHTML = hist.slice(0, 15).map(r => {
+    const d = new Date(r.ts || r.date);
+    const label = d.toLocaleDateString('en', { month:'short', day:'numeric' })
+      + ' ' + d.toLocaleTimeString('en', { hour:'2-digit', minute:'2-digit', hour12:false });
+    const barColor = r.pct >= 80 ? 'var(--green)' : r.pct >= 50 ? 'var(--gold)' : 'var(--accent)';
+    return `<div class="quiz-hist-row">
+      <span class="quiz-hist-date">${label}</span>
+      <div class="quiz-hist-bar-wrap">
+        <div class="quiz-hist-bar-fill" style="width:${r.pct}%;background:${barColor}"></div>
+      </div>
+      <span class="quiz-hist-score">${r.correct}/${r.total}</span>
+      <span class="quiz-hist-pct">${r.pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+function buildBar(label, value, max, isAcc = false, unit = '') {
+  const pct = max > 0 ? Math.round(value / max * 100) : 0;
+  const showInside = pct > 20;
+  const fillClass = isAcc ? 'bar-fill acc' : 'bar-fill';
+  return `
+    <div class="bar-row">
+      <span class="bar-label">${label}</span>
+      <div class="bar-track">
+        <div class="${value === 0 ? 'bar-fill zero' : fillClass}" style="width:${pct}%">
+          ${showInside && value > 0 ? `<span class="bar-val">${value}${unit}</span>` : ''}
+        </div>
+        ${!showInside && value > 0 ? `<span class="bar-val outside">${value}${unit}</span>` : ''}
+      </div>
+    </div>`;
+}
+
+// ============================================================
+//  Sakura petals
+// ============================================================
+function spawnPetals() {
+  const petals = ['🌸','🌸','🌸','🌺','🍃'];
+  for (let i = 0; i < 10; i++) {
+    const el = document.createElement('span');
+    el.className = 'petal';
+    el.textContent = petals[Math.floor(Math.random() * petals.length)];
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.fontSize = (12 + Math.random() * 12) + 'px';
+    const dur = 8 + Math.random() * 10;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (Math.random() * dur) + 's';
+    document.body.appendChild(el);
+  }
+}
+spawnPetals();
+
+// ============================================================
+//  Help modal
+// ============================================================
+function openHelp() {
+  document.getElementById('help-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeHelp() {
+  document.getElementById('help-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function handleHelpModalClick(e) {
+  if (e.target === document.getElementById('help-modal')) closeHelp();
+}
+
+// ============================================================
+//  Reset all data
+// ============================================================
+function resetAllData() {
+  if (!confirm('Reset everything?\n\nAll progress, history and quiz records will be deleted and all cards will become NEW again.\n\nThis cannot be undone.')) return;
+  localStorage.removeItem('jp-srs-cards');
+  localStorage.removeItem('jp-srs-history');
+  localStorage.removeItem('jp-srs-quiz-history');
+  try { sessionStorage.removeItem('jp-srs-session'); } catch(e) {}
+  location.reload();
+}
+
+// ============================================================
+//  Touch / Swipe for flashcard
+// ============================================================
+(function() {
+  let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+  const SWIPE_THRESHOLD = 60; // px
+
+  function getScene() { return document.getElementById('flashcard-scene'); }
+
+  document.addEventListener('touchstart', function(e) {
+    const scene = getScene();
+    if (scene && scene.contains(e.target)) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+    }
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    const scene = getScene();
+    if (!scene || !scene.contains(e.changedTouches[0].target)) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    const dt = Date.now() - touchStartTime;
+    const absDx = Math.abs(dx), absDy = Math.abs(dy);
+
+    // Only act on clear horizontal swipe (not accidental scroll)
+    if (absDx > SWIPE_THRESHOLD && absDx > absDy * 1.5 && dt < 500) {
+      const wrapper = document.getElementById('flashcard');
+      if (!wrapper) return;
+      const isFlipped = wrapper.classList.contains('flipped');
+      if (!isFlipped) {
+        // Swipe on front = flip the card
+        flipCard();
+      } else {
+        // Swipe on back = rate (right=Good, left=Again)
+        const ratingArea = document.getElementById('rating-area');
+        if (ratingArea && ratingArea.classList.contains('visible')) {
+          if (dx > 0) rate(4); // swipe right → Good
+          else         rate(0); // swipe left  → Again
+        }
+      }
+    }
+  }, { passive: true });
+})();
+
+// ============================================================
+//  Init
+// ============================================================
+cards = loadCards();
+updateHome();
+
+// ============================================================
+//  Capacitor / AdMob (native app only)
+// ============================================================
+(async function initNative() {
+  if (!window.Capacitor || !Capacitor.isNativePlatform()) return;
+
+  try {
+    const { AdMob } = await import('@capacitor-community/admob');
+
+    await AdMob.initialize({
+      requestTrackingAuthorization: true,
+    });
+
+    const BANNER_AD_ID = 'ca-app-pub-3940256099942544/2934735716'; // test banner
+
+    await AdMob.showBanner({
+      adId: BANNER_AD_ID,
+      adSize: 'BANNER',
+      position: 'BOTTOM_CENTER',
+      margin: 0,
+    });
+
+    AdMob.addListener('bannerAdLoaded', () => {
+      document.body.style.paddingBottom = '60px';
+    });
+  } catch (e) {
+    console.warn('AdMob init failed:', e);
+  }
+})();
+</script>
+</body>
+</html>

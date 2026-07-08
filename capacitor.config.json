@@ -1,0 +1,15 @@
+{
+  "appId": "com.saitotsukasa.yabaitan",
+  "appName": "ヤバい単語帳",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "AdMob": {
+      "appId": {
+        "ios": "ca-app-pub-3940256099942544~1458002511"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "japanese-slang-srs",
+      "runtimeExecutable": "/Users/saitotsukasa/Downloads/japanese-slang-srs/serve.sh",
+      "runtimeArgs": [],
+      "port": 8765
+    }
+  ]
+}
